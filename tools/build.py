@@ -86,3 +86,26 @@ for k, v in (('__SUM__', SUM), ('__SUBJ__', SUBJ), ('__KIND__', KIND), ('__DAYS_
     html = html.replace(k, json.dumps(v, ensure_ascii=False, separators=(',', ':')))
 open(D('index.html'), 'w', encoding='utf-8').write(html)
 print('ok', len(rows), 'rows', META['last'], 'proj', META['proj'])
+
+# ---------- 창체 활동 페이지(chang.html) ----------
+NAMES = sorted({r['ITRT_CNTNT'] for r in rows})
+NI = {n: i for i, n in enumerate(NAMES)}
+TT = collections.defaultdict(dict)   # '1-1' -> date -> 교시별 글자
+for r in rows:
+    k = f"{r['GRADE']}-{int(r['CLASS_NM'])}"; d = r['ALL_TI_YMD']; p = int(r['PERIO'])
+    s = list(TT[k].get(d, ''))
+    while len(s) < p: s.append('.')
+    s[p - 1] = chr(256 + NI[r['ITRT_CNTNT']])
+    TT[k][d] = ''.join(s)
+CH = []
+cpath = D('data', 'chang.csv')
+if os.path.exists(cpath):
+    for r in list(csv.reader(open(cpath, encoding='utf-8')))[2:]:
+        r = (r + [''] * 12)[:12]
+        if r[4] and r[6]: CH.append([r[0], r[1], r[2], r[4].replace('-', ''), r[5], int(r[6]), r[7], r[8], r[9], r[11]])
+CPLAN = {g: {n: plans[g][1][n] for n in plans[g][0] if plans[g][2][n] in ('창체', '자유학기')} for g in '123'}
+ch = open(D('tools', 'chang_template.html'), encoding='utf-8').read().replace('__BUILT__', META['made'])
+for k, v in (('__NAMES__', NAMES), ('__TT__', TT), ('__CH__', CH), ('__CPLAN__', CPLAN), ('__META__', META)):
+    ch = ch.replace(k, json.dumps(v, ensure_ascii=False, separators=(',', ':')))
+open(D('chang.html'), 'w', encoding='utf-8').write(ch)
+print('chang.html', len(CH), 'plan rows')

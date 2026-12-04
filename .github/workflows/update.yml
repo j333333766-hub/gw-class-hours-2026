@@ -24,13 +24,15 @@ jobs:
         env:
           NEIS_KEY: ${{ secrets.NEIS_KEY }}
         run: python tools/fetch.py
+      - name: 창체 계획 받기
+        run: python tools/fetch_chang.py
       - name: 페이지 만들기
         run: python tools/build.py
       - name: 바뀐 것 올리기
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw.csv index.html
+          git add data/raw.csv data/chang.csv index.html chang.html
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
           git commit -m "시간표 자동 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
           git push
