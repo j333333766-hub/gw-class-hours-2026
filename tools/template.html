@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>구월중 2026 학급별 교과 시수 (편성표 비교)</title>
+<meta name="built" content="__BUILT__">
 <style>
 :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--plan:#fff7d6;--low:#fbd5c5;--high:#cfe3f6;--accent:#1d4ed8;--bg:#f8fafc}
 *{box-sizing:border-box}
@@ -178,24 +179,24 @@ drawRange();
 const SYNC='https://script.google.com/macros/s/AKfycbwKZUq_EtaSj09Wmvs07EUZHMaPhLAIPi9cPO2LF13QiT3LFiwK1rMQ-Fa7RD-x85DUxw/exec';
 const sBtn=document.getElementById('syncBtn'), sMsg=document.getElementById('syncMsg');
 const say=t=>sMsg.textContent=t, wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function call(a){const r=await fetch(SYNC+'?action='+a+'&t='+Date.now());return r.json()}
+async function tfetch(u,o={}){const c=new AbortController();const t=setTimeout(()=>c.abort(),20000);try{return await fetch(u,{...o,signal:c.signal})}finally{clearTimeout(t)}}
+async function call(a){try{const r=await tfetch(SYNC+'?action='+a+'&t='+Date.now());return await r.json()}catch(e){return {ok:false,msg:'서버 응답이 늦습니다'}}}
 sBtn.onclick=async()=>{
   sBtn.disabled=true; say('나이스 시간표를 다시 받는 중… (2~3분)');
   try{
     const s=await call('sync'); if(!s.ok) throw new Error(s.msg);
-    const t0=Date.now(); let run=null;
+    const t0=Date.now(), sec=()=>Math.round((Date.now()-t0)/1000); let run=null;
     while(Date.now()-t0<8*60e3){
-      await wait(10000); const st=await call('status'); run=st.run;
+      await wait(10000); const st=await call('status'); if(st.ok) run=st.run;
       if(run && (s.started? run.id!==s.prev : true) && run.status==='completed') break;
-      say(`동기화 중… ${Math.round((Date.now()-t0)/1000)}초`);
+      say(`나이스에서 받는 중… ${sec()}초`);
     }
     if(!run||run.status!=='completed') throw new Error('시간이 오래 걸립니다. 잠시 뒤 새로고침해 주세요');
     if(run.conclusion!=='success') throw new Error('동기화가 실패했습니다('+run.conclusion+')');
-    say('받기 끝. 페이지 반영을 기다리는 중…');
     const cur=M.made;
-    for(let i=0;i<18;i++){ await wait(10000);
-      const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text();
-      const m=h.match(/"made":"([^"]+)"/); if(m&&m[1]!==cur){ say('최신 내용으로 바뀌었습니다'); location.replace(location.pathname+'?t='+Date.now()); return }
+    for(let i=0;i<24;i++){ say(`받기 끝. 페이지에 반영되는 중… ${sec()}초`); await wait(10000);
+      try{const h=await (await tfetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text();
+        const m=h.match(/<meta name="built" content="([^"]+)"/); if(m&&m[1]!==cur){ say('최신 내용으로 바뀌었습니다'); location.replace(location.pathname+'?t='+Date.now()); return }}catch(e){}
     }
     say('바뀐 시간표가 없어 그대로입니다'); sBtn.disabled=false;
   }catch(e){ say(String(e.message||e)); sBtn.disabled=false }

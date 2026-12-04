@@ -81,7 +81,7 @@ META = {'made': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours
         'first': first, 'last': last, 'loaded': f'{loaded[:4]}. {loaded[4:6]}. {loaded[6:]}.',
         'proj': (f'{pd[0][4:6]}/{pd[0][6:]}~{pd[-1][4:6]}/{pd[-1][6:]} {len(pd)}일' if pd else ''),
         'excluded': sorted(excl)}
-html = open(D('tools', 'template.html'), encoding='utf-8').read()
+html = open(D('tools', 'template.html'), encoding='utf-8').read().replace('__BUILT__', META['made'])
 for k, v in (('__SUM__', SUM), ('__SUBJ__', SUBJ), ('__KIND__', KIND), ('__DAYS__', DAYS), ('__META__', META)):
     html = html.replace(k, json.dumps(v, ensure_ascii=False, separators=(',', ':')))
 open(D('index.html'), 'w', encoding='utf-8').write(html)
