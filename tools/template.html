@@ -294,19 +294,21 @@ sBtn.onclick=async()=>{
 const NAMES=__NAMES__, TT=__TT__, CPLAN=__CPLAN__;
 let CH=__CH__;   // [학기,주관부서,창체활동,날짜,요일,교시,1학년,2학년,3학년,임장]
 const SYNCURL='https://script.google.com/macros/s/AKfycbwKZUq_EtaSj09Wmvs07EUZHMaPhLAIPi9cPO2LF13QiT3LFiwK1rMQ-Fa7RD-x85DUxw/exec', LIVE=SYNCURL+'?action=chang';
-const CATS=[['자율','자율·자치','#2563eb'],['동아리','동아리','#059669'],['진로','진로','#d97706'],['봉사','봉사','#db2777'],['스포츠정규','학교스포츠클럽(정규 시간)','#7c3aed'],['스포츠','스포츠클럽(정규 시간 외)','#c026d3'],['주제선택','자유학기-주제선택','#0891b2'],['진로탐색','자유학기-진로탐색','#0d9488']];
-const SHORT={'스포츠정규':'스포츠(정규)','스포츠':'스포츠(정규 외)','주제선택':'자유학기(주제)','진로탐색':'자유학기(진로)'};
+const CATS=[['자율','자율·자치','#2563eb'],['동아리','동아리','#059669'],['진로','진로','#d97706'],['봉사','봉사','#db2777'],['스포츠정규','학교스포츠클럽(정규 시간)','#7c3aed'],['스포츠','스포츠클럽(정규 시간 외)','#c026d3'],['주제화','자유학기-주제선택(화)','#0891b2'],['주제수','자유학기-주제선택(수)','#0369a1'],['주제선택','자유학기-주제선택(기타 요일)','#06b6d4'],['진로탐색','자유학기-진로탐색','#0d9488']];
+const SHORT={'스포츠정규':'스포츠(정규)','스포츠':'스포츠(정규 외)','주제화':'주제선택(화)','주제수':'주제선택(수)','주제선택':'자유학기(주제)','진로탐색':'자유학기(진로)'};
 const CC=Object.fromEntries(CATS.map(([k,,c])=>[k,c])), CL=Object.fromEntries(CATS.map(([k,l])=>[k,l]));
-const CODE={'자':['자율'],'동':['동아리'],'진':['진로'],'진(봉)':['진로','봉사'],'봉':['봉사'],'스':['스포츠'],'스(기본)':['스포츠정규'],'자유(진)':['진로탐색'],'자주':['주제선택'],'자진':['진로탐색']};
-const FREE=['주제선택','진로탐색'];
-const CODELBL={'진(봉)':'진로(봉사)','자유(진)':'자유학기(진로)','자주':'자유학기(주제)','자진':'자유학기(진로)'};
+const CODE={'자':['자율'],'동':['동아리'],'진':['진로'],'진(봉)':['진로','봉사'],'봉':['봉사'],'스':['스포츠'],'스(기본)':['스포츠정규'],'자유(진)':['진로탐색'],'자주':['주제선택'],'자주화':['주제화'],'자주수':['주제수'],'자진':['진로탐색']};
+const FREE=['주제화','주제수','주제선택','진로탐색'];
+// 주제선택은 화·수요일 반이 따로 운영되므로 요일로 나눔(그 밖의 요일은 '기타 요일')
+const JU=d=>{const w=new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6)).getDay();return w===2?'주제화':w===3?'주제수':'주제선택'};
+const CODELBL={'진(봉)':'진로(봉사)','자유(진)':'자유학기(진로)','자주':'자유학기(주제)','자주화':'주제선택(화)','자주수':'주제선택(수)','자진':'자유학기(진로)'};
 function neisCat(n){n=n.replace('[보강]','').replace('(창)','');
   if(n.startsWith('(자)'))return 'neis-자유학기';
   if(n.includes('자율'))return '자율'; if(n.includes('동아리'))return '동아리'; if(n.includes('진로활동'))return '진로'; if(n.includes('봉사'))return '봉사'; return null}
 const WD='일월화수목금토';
 const md=s=>`${+s.slice(4,6)}/${+s.slice(6)}`;
 const $=id=>document.getElementById(id);
-const on=new Set(['자율','동아리','진로','봉사','스포츠정규','스포츠','주제선택','진로탐색']);
+const on=new Set(['자율','동아리','진로','봉사','스포츠정규','스포츠','주제화','주제수','주제선택','진로탐색']);
 let state={g:'all',c:'1',s:'',dept:'',f2:''}; let SHOWN=[];
 let SCHOOLF2=null, PREVIEW=false;   // SCHOOLF2: 서버에 저장된 학교 설정(null=아직 못 받음), PREVIEW: 내 화면에서만 바꿔 보는 중
 try{localStorage.removeItem('gw_free2')}catch(e){}
@@ -320,7 +322,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 
 // 나이스 과목 분류별로 계획표 구분이 '같다'고 볼 범위
-const NEISOK={'자율':['자율'],'진로':['진로','봉사'],'봉사':['봉사'],'동아리':['동아리','스포츠','스포츠정규'],'neis-자유학기':['주제선택','진로탐색']};
+const NEISOK={'자율':['자율'],'진로':['진로','봉사'],'봉사':['봉사'],'동아리':['동아리','스포츠','스포츠정규'],'neis-자유학기':['주제화','주제수','주제선택','진로탐색']};
 function rowsFor(g,c){
   const tt=TT[`${g}-${c}`]||{}; const out=new Map(); const gi=6+(+g-1);
   CH.forEach(r=>{const code=(r[gi]||'').trim(); if(!code||code==='교과')return;
@@ -332,12 +334,12 @@ function rowsFor(g,c){
     else if(!neis){cats=[];warn='나이스 칸 없음(0시간)'}
     else if(nc===null){cats=[];warn='나이스는 '+neis+'(0시간)'}
     else if(pcats.length&&pcats.every(k=>ok.includes(k))){cats=pcats}
-    else {cats=[nc==='neis-자유학기'?(neis.includes('진로탐색')?'진로탐색':'주제선택'):nc==='동아리'?(pcats.includes('스포츠')?'스포츠':'동아리'):nc];warn='나이스는 '+neis}
+    else {cats=[nc==='neis-자유학기'?(neis.includes('진로탐색')?'진로탐색':JU(r[3])):nc==='동아리'?(pcats.includes('스포츠')?'스포츠':'동아리'):nc];warn='나이스는 '+neis}
     const label=cats===pcats?(CODELBL[code]||SHORT[cats[0]]||CL[cats[0]]||code):(SHORT[cats[0]]||CL[cats[0]]||'');
     out.set(r[3]+'-'+r[5],{d:r[3],p:r[5],sem:r[0],dept:r[1],what:r[2],who:r[9],code,cats,pcats,plabel:CODELBL[code]||SHORT[pcats[0]]||CL[pcats[0]]||code,label,neis,warn})});
   Object.entries(tt).forEach(([d,s])=>{[...s].forEach((ch,i)=>{if(ch==='.')return;const n=NAMES[ch.charCodeAt(0)-256];let c=neisCat(n);if(!c)return;const k=d+'-'+(i+1);if(out.has(k))return;
     let cats,label,what;
-    if(c==='neis-자유학기'){cats=[n.includes('진로탐색')?'진로탐색':'주제선택'];label=SHORT[cats[0]];what=n.replace('(자)','')+' (자유학기 정규 시간)'}
+    if(c==='neis-자유학기'){cats=[n.includes('진로탐색')?'진로탐색':JU(d)];label=SHORT[cats[0]];what=n.replace('(자)','')+' (자유학기 정규 시간)'}
     else if(c==='동아리'){cats=['스포츠정규'];label=SHORT['스포츠정규'];what='학교스포츠클럽 (정규 시간)'}
     else {cats=[c];label=CL[c];what='(창체 계획표에 없음)'}
     const sem=d<'20260801'?'1학기':'2학기';
@@ -351,13 +353,13 @@ function withFree(){
   const has=new Set(CH.filter(r=>(r[6]||'').trim()).map(r=>r[3]+'-'+r[5])); const slot=new Map();
   Object.entries(TT).forEach(([k,dd])=>{if(k.split('-')[0]!=='1')return;
     Object.entries(dd).forEach(([d,s])=>[...s].forEach((ch,i)=>{if(ch==='.')return;const n=NAMES[ch.charCodeAt(0)-256].replace('[보강]','');if(!n.startsWith('(자)'))return;
-      const key=d+'-'+(i+1); if(has.has(key))return; const t=n.includes('진로탐색')?'자진':'자주';
+      const key=d+'-'+(i+1); if(has.has(key))return; const t=n.includes('진로탐색')?'자진':{주제화:'자주화',주제수:'자주수'}[JU(d)]||'자주';
       const o=slot.get(key)||{d,p:i+1,c:{}}; o.c[t]=(o.c[t]||0)+1; slot.set(key,o)}))});
   const NC=Object.keys(TT).filter(k=>k.split('-')[0]==='1').length; FREEODD={};
   [...slot.values()].forEach(o=>Object.entries(o.c).forEach(([t,n])=>{if(n*2<NC)FREEODD[t]=(FREEODD[t]||0)+n/NC}));
   const extra=[...slot.values()].filter(o=>Math.max(...Object.values(o.c))*2>=NC).map(o=>{const t=Object.keys(o.c).sort((a,b)=>o.c[b]-o.c[a])[0];
     const dt=new Date(+o.d.slice(0,4),+o.d.slice(4,6)-1,+o.d.slice(6));
-    return [o.d<'20260801'?'1학기':'2학기','',(t==='자주'?'자유학기 주제선택활동':'자유학기 진로탐색활동')+` (정규 시간, ${o.c[t]}개 반)`,o.d,WD[dt.getDay()],o.p,t,'','','']});
+    return [o.d<'20260801'?'1학기':'2학기','',(t.startsWith('자주')?'자유학기 주제선택활동':'자유학기 진로탐색활동')+` (정규 시간, ${o.c[t]}개 반)`,o.d,WD[dt.getDay()],o.p,t,'','','']});
   return CH.concat(extra).sort((a,b)=>a[3].localeCompare(b[3])||a[5]-b[5]);
 }
 function drawAll(){
@@ -368,7 +370,7 @@ function drawAll(){
   const cats=r=>[0,1,2].map(i=>{const code=(r[6+i]||'').trim();return CODE[code]||[]});
   const cnt={}; CATS.forEach(([k])=>cnt[k]=[0,0,0]); base.forEach(r=>cats(r).forEach((cs,i)=>cs.forEach(k=>cnt[k][i]++)));
   $('ch_chk').innerHTML='';
-  const vis=CATS.filter(([k])=>k!=='스포츠정규');
+  const vis=CATS.filter(([k])=>k!=='스포츠정규'&&!(k==='주제선택'&&!cnt[k].some(x=>x)));
   vis.forEach(([k,l,col])=>{const lb=document.createElement('label');lb.style.setProperty('--c',col);if(on.has(k))lb.className='on';
     lb.innerHTML=`<input type="checkbox" ${on.has(k)?'checked':''}> ${l} <span class="n">${cnt[k].reduce((a,b)=>a+b,0)}</span>`;
     lb.querySelector('input').onchange=e=>{e.target.checked?on.add(k):on.delete(k);draw()};$('ch_chk').appendChild(lb)});
@@ -404,7 +406,7 @@ function drawAll(){
       [6,7,8].map(i=>`<td class="c">${cell(r[i],i===6?cum.get(r):null)}</td>`).join('')+`<td class="c">${r[9]}</td></tr>`});
   if(!rs.length) h+='<tr><td colspan="8" class="c" style="color:var(--sub)">고른 구분에 해당하는 활동이 없습니다</td></tr>';
   $('ch_t').innerHTML=h; SHOWN=shown;
-  $('ch_foot').innerHTML='창체 계획표(스프레드시트 「창체」) 전체 학년 목록입니다. 1학년 자유학기 정규 시간 중 학년이 함께 하는 시간(절반 이상의 반)은 계획표에 없어 나이스 시간표에서 더했습니다(주관부서 빈칸). '+(Object.keys(FREEODD).length?'반마다 시간이 다른 '+Object.entries(FREEODD).map(([t,v])=>(t==='자주'?'주제선택':'진로탐색')+` 반 평균 ${Math.round(v*10)/10}시간`).join(', ')+'은 학년·반을 고르면 보입니다. ':'')+'학교스포츠클럽(정규 시간)은 반마다 나이스 시간표에만 있어 여기에는 나오지 않습니다(학년·반을 고르면 보입니다). 창체활동 이름을 누르면 복사됩니다.';
+  $('ch_foot').innerHTML='창체 계획표(스프레드시트 「창체」) 전체 학년 목록입니다. 1학년 자유학기 정규 시간 중 학년이 함께 하는 시간(절반 이상의 반)은 계획표에 없어 나이스 시간표에서 더했습니다(주관부서 빈칸). '+(Object.keys(FREEODD).length?'반마다 시간이 다른 '+Object.entries(FREEODD).map(([t,v])=>(t.startsWith('자주')?'주제선택':'진로탐색')+` 반 평균 ${Math.round(v*10)/10}시간`).join(', ')+'은 학년·반을 고르면 보입니다. ':'')+'학교스포츠클럽(정규 시간)은 반마다 나이스 시간표에만 있어 여기에는 나오지 않습니다(학년·반을 고르면 보입니다). 창체활동 이름을 누르면 복사됩니다.';
 }
 function draw(){
   $('ch_cbox').style.display=state.g==='all'?'none':''; $('ch_f2box').style.display=state.g==='all'||state.g==='1'?'':'none';
@@ -414,12 +416,12 @@ function draw(){
   const ds=$('ch_dept'); if(ds.options.length===1) depts.forEach(d=>ds.add(new Option(d,d)));
   const cnt={}; CATS.forEach(([k])=>cnt[k]=0); all.forEach(r=>r.cats.forEach(k=>cnt[k]++));
   $('ch_chk').innerHTML='';
-  CATS.forEach(([k,l,col])=>{if(g!=='1'&&FREE.includes(k))return;const lb=document.createElement('label');lb.style.setProperty('--c',col);if(on.has(k))lb.className='on';
+  CATS.forEach(([k,l,col])=>{if(g!=='1'&&FREE.includes(k))return;if(k==='주제선택'&&!cnt[k])return;const lb=document.createElement('label');lb.style.setProperty('--c',col);if(on.has(k))lb.className='on';
     lb.innerHTML=`<input type="checkbox" ${on.has(k)?'checked':''}> ${l} <span class="n">${cnt[k]}</span>`;
     lb.querySelector('input').onchange=e=>{e.target.checked?on.add(k):on.delete(k);draw()};$('ch_chk').appendChild(lb)});
   const rs=all.filter(r=>(r.cats.some(k=>on.has(k))||r.pcats.some(k=>on.has(k)))&&(!state.dept||r.dept.split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r.dept===state.dept));
   // 요약
-  const sel=CATS.filter(([k])=>on.has(k)&&!(g!=='1'&&FREE.includes(k)));
+  const sel=CATS.filter(([k])=>on.has(k)&&!(g!=='1'&&FREE.includes(k))&&!(k==='주제선택'&&!cnt[k]));
   let t=`<div class="wrap"><table><tr><th>구분</th><th>${g}-${c} 시간</th></tr>`;
   sel.forEach(([k,l,col])=>{const L=rs.filter(r=>r.cats.includes(k));t+=`<tr><td class="t"><span style="color:${col}">●</span> ${l}</td><td>${L.length}</td></tr>`;
     if(FREE.includes(k)&&state.f2){const x=L.filter(r=>r.d<state.f2).length;t+=`<tr class="subr"><td class="t">　└ 1기</td><td>${x}</td></tr><tr class="subr"><td class="t">　└ 2기 (${md(state.f2)}~)</td><td>${L.length-x}</td></tr>`}});
