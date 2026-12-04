@@ -9,15 +9,17 @@
 :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--grid:#d4d4d4;--plan:#fff2cc;--low:#ffc7ce;--high:#ddebf7;--accent:#1d4ed8;--bg:#f8fafc}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
-header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px 12px;position:relative}
-.syncbox{position:absolute;right:20px;top:16px;text-align:right}
-.sync{background:var(--accent);color:#fff;border:0;padding:8px 14px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+header{background:#fff;border-bottom:1px solid var(--line);padding:6px 20px;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header .tabs{margin:0;border:0;align-self:stretch}
+header .tabs a{padding:8px 12px;display:flex;align-items:center}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.sync{background:var(--accent);color:#fff;border:0;padding:5px 12px;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
 .sync:disabled{opacity:.6;cursor:default}
-#syncMsg{font-size:12px;color:var(--sub);margin-top:4px;max-width:260px}
-@media (max-width:760px){.syncbox{position:static;text-align:left;margin-top:8px}}
-h1{font-size:20px;margin:0 0 4px}
+#syncMsg{font-size:12px;color:var(--accent);max-width:260px}
+@media (max-width:760px){.hright{margin-left:0}}
+h1{font-size:17px;margin:0;display:flex;align-items:center;white-space:nowrap}
 .meta{color:var(--sub);font-size:13px}
-main{max-width:1280px;margin:0 auto;padding:16px 20px 40px}
+main{max-width:1280px;margin:0 auto;padding:10px 20px 40px}
 .bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:4px 0 14px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .seg button{border:0;background:#fff;padding:7px 14px;font:inherit;cursor:pointer;color:var(--ink);border-right:1px solid var(--line)}
@@ -50,11 +52,12 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
 .tabs a{padding:9px 16px;text-decoration:none;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs a.on{color:var(--accent);border-bottom-color:var(--accent)}
 #tab-chang section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
-#tab-chang .row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+#tab-chang .row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+#tab-chang section.filters{padding:8px 12px;margin-bottom:10px;position:sticky;top:44px;z-index:4}
 #tab-chang .lbl{font-size:13px;color:var(--sub);margin-right:6px}
-#tab-chang select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
-#tab-chang .chk{display:flex;flex-wrap:wrap;gap:8px}
-#tab-chang .chk label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;background:#fff;user-select:none}
+#tab-chang select{font:inherit;font-size:14px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#tab-chang .chk{display:flex;flex-wrap:wrap;gap:5px}
+#tab-chang .chk label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;cursor:pointer;background:#fff;user-select:none}
 #tab-chang .chk label.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
 #tab-chang .chk input{accent-color:var(--c);margin:0}
 #tab-chang .chk .n{font-size:12px;color:var(--sub)}
@@ -67,15 +70,21 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
 #tab-chang td.act.done{background:#e2efda}
 #tab-chang .cum{font-size:11px;color:#0f766e;margin-left:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #tab-chang tr.f2 td{background:#ccfbf1;color:#0f766e;font-weight:700;border-top:2px solid #0d9488}
-#tab-chang input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
+#tab-chang input[type=date]{font:inherit;font-size:14px;padding:2px 6px;border:1px solid var(--line);border-radius:8px}
+#tab-chang .tiny.strong{border-color:var(--accent);color:var(--accent);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.35);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px;z-index:20}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border:1px solid #bfbfbf;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:12px 14px;min-width:340px;max-width:min(720px,100%);max-height:calc(100vh - 120px);overflow:auto}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px}
+.mbox .mh{margin:0 0 8px;font-size:13px;color:var(--sub)}
+.mbox table{width:auto;min-width:100%}
+.mbox tr.subr td{color:#0f766e;font-size:12px;background:#f0fdfa}
+.mbox .note{font-size:12px;color:var(--sub);margin:8px 0 0}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#262626;color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:9}
 #toast.on{opacity:1}
 #tab-chang tr.warn td{background:var(--warn)}
 #tab-chang .neis{font-size:12px;color:#595959}
 #tab-chang .neis.bad{color:#b45309;font-weight:600}
-#tab-chang .sumrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-#tab-chang .pill{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff}
-#tab-chang .pill b{font-size:16px}
 #tab-chang tr.month td{background:#f2f2f2;font-weight:700;color:#262626;border-top:1px solid #a6a6a6}
 @media print{#tab-chang .row,#tab-chang .chk{display:none}}
 #tab-chang th,#tab-chang td{text-align:left;white-space:normal}
@@ -83,15 +92,16 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
 #tab-chang th{text-align:center;white-space:nowrap}
 #tab-chang{--warn:#fce4d6}
 </style>
+<link rel="icon" data-school-logo type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201205%201205'%20role='img'%20aria-label='%EA%B5%AC%EC%9B%94%EC%A4%91%ED%95%99%EA%B5%90%20%EA%B5%90%ED%91%9C'%3E%3Ctitle%3E%EA%B5%AC%EC%9B%94%EC%A4%91%ED%95%99%EA%B5%90%20%EA%B5%90%ED%91%9C%3C/title%3E%3Cg%20transform='translate%28-2200%20-896%29'%3E%3Cpath%20d='M2200%201498.5C2200%201165.75%202469.75%20896%202802.5%20896%203135.25%20896%203405%201165.75%203405%201498.5%203405%201831.25%203135.25%202101%202802.5%202101%202469.75%202101%202200%201831.25%202200%201498.5Z'%20fill='%23EFD311'%20fill-rule='evenodd'/%3E%3Cpath%20d='M2450.9%201499C2580.99%201499%202698.77%201551.69%202784.03%201636.87L2805.09%201660.02%202826.15%201636.87C2911.41%201551.69%203029.19%201499%203159.28%201499%203240.59%201499%203317.09%201519.58%203383.84%201555.81L3401%201566.23%203392.77%201620.14C3336.56%201894.57%203093.54%202101%202802.26%202101%202510.98%202101%202267.96%201894.57%202211.75%201620.14L2204%201569.37%202226.34%201555.81C2293.09%201519.58%202369.59%201499%202450.9%201499Z'%20fill='%233752A4'%20fill-rule='evenodd'/%3E%3Cpath%20d='M2929.77%201204.2%202929.77%201245.08%203047.1%201245.08%203047.1%201204.2ZM2929.77%201134.48%202929.77%201175.36%203047.1%201175.36%203047.1%201134.48ZM2578.45%201071%202617.35%201071%202617.35%201105.65%202696.39%201105.65%202735.29%201105.65%202736.38%201105.65%202736.38%201134.48%202735.29%201134.48%202735.29%201307.49C2735.29%201339.34%202770.12%201365.16%202813.08%201365.16%202856.04%201365.16%202890.87%201339.34%202890.87%201307.49L2890.87%201105.65%202891.52%201105.65%202929.77%201105.65%203047.1%201105.65%203086%201105.65%203086%201134.48%203086%201175.36%203086%201204.2%203086%201245.08%203086%201273.91%203086%201394%203047.1%201394%203047.1%201273.91%202929.77%201273.91%202929.77%201307.49C2929.77%201355.27%202877.53%201394%202813.08%201394%202748.64%201394%202696.39%201355.27%202696.39%201307.49L2696.39%201134.48%202617.35%201134.48%202617.35%201290.49C2617.35%201335.95%202577.35%201373.88%202524.18%201382.65L2503.53%201384.33%202503.53%201352.97%202516.34%201351.93C2551.79%201346.08%202578.45%201320.8%202578.45%201290.49L2578.45%201134.48%202503%201134.48%202503%201105.65%202578.45%201105.65Z'%20fill='%23FFFFFF'%20fill-rule='evenodd'/%3E%3Cpath%20d='M2827.57%201745.18%202827.57%201936.01%202843.55%201934.44C2931.52%201917.9%203000.95%201849.25%203018.71%201761.93L3020.38%201745.18ZM2584.69%201745.18%202587.27%201766.44C2606.85%201853.37%202677.7%201920.55%202766%201935.25L2783.88%201936.63%202783.88%201745.18ZM3143.05%201487.09C3204.17%201485.91%203266.09%201496.32%203325.54%201519.15%203349.31%201528.28%203372.05%201539.15%203393.64%201551.59L3402%201557.31%203401.84%201560.44%203395.88%201599.45%203374.45%201584.8C3354.59%201573.36%203333.65%201563.35%203311.77%201554.94%203158.55%201496.1%202987.42%201526.89%202864.97%201630.6L2827.57%201667.66%202827.57%201701.52%203099.06%201701.52%203099.06%201745.18%203060.91%201745.18%203058.42%201770.03C3037.4%201873.39%202955.22%201954.65%202851.09%201974.23L2827.57%201976.54%202827.57%202099.73%202802.32%202101%202783.88%202100.07%202783.88%201977.08%202759.29%201975.19C2654.77%201957.79%202570.91%201878.27%202547.73%201775.37L2544.07%201745.18%202505.94%201745.18%202505.94%201701.52%202783.88%201701.52%202783.88%201667.88%202749.45%201633.13C2627.44%201527.94%202455.75%201495.83%202301.64%201554.2%202279.62%201562.53%202258.56%201572.49%202238.57%201583.9L2209.4%201603.68%202203%201561.81%202219.52%201550.61C2241.24%201538.21%202264.12%201527.4%202288.03%201518.34%202455.45%201454.94%202641.97%201489.82%202774.51%201604.09L2805.21%201635.07%202822.67%201616.9C2910.78%201534.61%203025.41%201489.37%203143.05%201487.09Z'%20fill='%23FFFFFF'%20fill-rule='evenodd'/%3E%3C/g%3E%3C/svg%3E">
+<style data-school-logo>h1 .school-logo{height:1.4em;width:auto;vertical-align:middle;margin-right:.4em;flex:none;position:relative;top:-.08em}@media print{h1 .school-logo{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style>
 </head>
 <body>
 <header>
-  <h1>구월중학교 2026학년도 교과 시수·창체 활동</h1>
-  <div class="meta" id="meta"></div>
-  <div class="syncbox"><button class="sync" id="syncBtn" title="나이스 시간표를 다시 받아 이 페이지를 새로 만듭니다(2~3분)">⟳ 지금 동기화</button><div id="syncMsg"></div></div>
+  <h1><svg class="school-logo" data-school-logo xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1205 1205" role="img" aria-label="구월중학교 교표"><title>구월중학교 교표</title><g transform="translate(-2200 -896)"><path d="M2200 1498.5C2200 1165.75 2469.75 896 2802.5 896 3135.25 896 3405 1165.75 3405 1498.5 3405 1831.25 3135.25 2101 2802.5 2101 2469.75 2101 2200 1831.25 2200 1498.5Z" fill="#EFD311" fill-rule="evenodd"/><path d="M2450.9 1499C2580.99 1499 2698.77 1551.69 2784.03 1636.87L2805.09 1660.02 2826.15 1636.87C2911.41 1551.69 3029.19 1499 3159.28 1499 3240.59 1499 3317.09 1519.58 3383.84 1555.81L3401 1566.23 3392.77 1620.14C3336.56 1894.57 3093.54 2101 2802.26 2101 2510.98 2101 2267.96 1894.57 2211.75 1620.14L2204 1569.37 2226.34 1555.81C2293.09 1519.58 2369.59 1499 2450.9 1499Z" fill="#3752A4" fill-rule="evenodd"/><path d="M2929.77 1204.2 2929.77 1245.08 3047.1 1245.08 3047.1 1204.2ZM2929.77 1134.48 2929.77 1175.36 3047.1 1175.36 3047.1 1134.48ZM2578.45 1071 2617.35 1071 2617.35 1105.65 2696.39 1105.65 2735.29 1105.65 2736.38 1105.65 2736.38 1134.48 2735.29 1134.48 2735.29 1307.49C2735.29 1339.34 2770.12 1365.16 2813.08 1365.16 2856.04 1365.16 2890.87 1339.34 2890.87 1307.49L2890.87 1105.65 2891.52 1105.65 2929.77 1105.65 3047.1 1105.65 3086 1105.65 3086 1134.48 3086 1175.36 3086 1204.2 3086 1245.08 3086 1273.91 3086 1394 3047.1 1394 3047.1 1273.91 2929.77 1273.91 2929.77 1307.49C2929.77 1355.27 2877.53 1394 2813.08 1394 2748.64 1394 2696.39 1355.27 2696.39 1307.49L2696.39 1134.48 2617.35 1134.48 2617.35 1290.49C2617.35 1335.95 2577.35 1373.88 2524.18 1382.65L2503.53 1384.33 2503.53 1352.97 2516.34 1351.93C2551.79 1346.08 2578.45 1320.8 2578.45 1290.49L2578.45 1134.48 2503 1134.48 2503 1105.65 2578.45 1105.65Z" fill="#FFFFFF" fill-rule="evenodd"/><path d="M2827.57 1745.18 2827.57 1936.01 2843.55 1934.44C2931.52 1917.9 3000.95 1849.25 3018.71 1761.93L3020.38 1745.18ZM2584.69 1745.18 2587.27 1766.44C2606.85 1853.37 2677.7 1920.55 2766 1935.25L2783.88 1936.63 2783.88 1745.18ZM3143.05 1487.09C3204.17 1485.91 3266.09 1496.32 3325.54 1519.15 3349.31 1528.28 3372.05 1539.15 3393.64 1551.59L3402 1557.31 3401.84 1560.44 3395.88 1599.45 3374.45 1584.8C3354.59 1573.36 3333.65 1563.35 3311.77 1554.94 3158.55 1496.1 2987.42 1526.89 2864.97 1630.6L2827.57 1667.66 2827.57 1701.52 3099.06 1701.52 3099.06 1745.18 3060.91 1745.18 3058.42 1770.03C3037.4 1873.39 2955.22 1954.65 2851.09 1974.23L2827.57 1976.54 2827.57 2099.73 2802.32 2101 2783.88 2100.07 2783.88 1977.08 2759.29 1975.19C2654.77 1957.79 2570.91 1878.27 2547.73 1775.37L2544.07 1745.18 2505.94 1745.18 2505.94 1701.52 2783.88 1701.52 2783.88 1667.88 2749.45 1633.13C2627.44 1527.94 2455.75 1495.83 2301.64 1554.2 2279.62 1562.53 2258.56 1572.49 2238.57 1583.9L2209.4 1603.68 2203 1561.81 2219.52 1550.61C2241.24 1538.21 2264.12 1527.4 2288.03 1518.34 2455.45 1454.94 2641.97 1489.82 2774.51 1604.09L2805.21 1635.07 2822.67 1616.9C2910.78 1534.61 3025.41 1489.37 3143.05 1487.09Z" fill="#FFFFFF" fill-rule="evenodd"/></g></svg>구월중학교 2026 창체·교과 시수</h1>
+  <nav class="tabs"><a href="#chang" id="tabB">창체 활동</a><a href="#hours" id="tabA">학급별 교과 시수</a></nav>
+  <div class="hright"><span class="meta"><span id="meta"></span><span id="ch_meta"></span></span><span id="syncMsg"></span><button class="sync" id="syncBtn" title="나이스 시간표를 다시 받아 이 페이지를 새로 만듭니다(2~3분)">⟳ 동기화</button></div>
 </header>
 <main>
-  <nav class="tabs"><a href="#chang" id="tabB">창체 활동</a><a href="#hours" id="tabA">학급별 교과 시수</a></nav>
   <div id="tab-hours">
   <div class="bar">
     <div><span class="lbl">학년</span><span class="seg" id="gseg"></span></div>
@@ -136,22 +146,23 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
   </section>
   </div>
   <div id="tab-chang" hidden>
-  <div class="meta" id="ch_meta" style="margin:-6px 0 10px"></div>
-
-  <section>
+  <section class="filters">
     <div class="row">
       <div><span class="lbl">학년</span><select id="ch_g"></select></div>
       <div id="ch_cbox"><span class="lbl">반</span><select id="ch_c"></select></div>
       <div><span class="lbl">학기</span><select id="ch_s"><option value="">전체</option><option>1학기</option><option>2학기</option></select></div>
       <div><span class="lbl">주관부서</span><select id="ch_dept"><option value="">전체</option></select></div>
       <div id="ch_f2box"><span class="lbl">자유학기 2기 시작</span><input type="date" id="ch_f2" min="2026-03-02" max="2027-02-28" title="이 날부터 자유학기 시간을 2기로 다시 셉니다"> <button class="tiny" id="ch_f2x">지우기</button></div>
+      <div style="margin-left:auto;display:flex;gap:6px"><button class="tiny" id="ch_all">모두</button><button class="tiny" id="ch_none">모두 해제</button><button class="tiny strong" id="ch_sumbtn">📊 시수 보기</button></div>
     </div>
-    <div class="row" style="margin-top:12px">
+    <div class="row" style="margin-top:6px">
       <div class="chk" id="ch_chk"></div>
-      <button class="tiny" id="ch_all">모두</button><button class="tiny" id="ch_none">모두 해제</button>
     </div>
-    <div class="sumrow" id="ch_sum"></div>
   </section>
+  <div id="ch_modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="ch_mtitle">
+    <div class="mhead"><b id="ch_mtitle">창체별 시수</b><button class="tiny" id="ch_mx">닫기 ✕</button></div>
+    <div id="ch_sum"></div>
+  </div></div>
   <section>
     <div class="wrap"><table id="ch_t"></table></div>
     <div class="meta" style="margin-top:8px" id="ch_foot"></div>
@@ -165,7 +176,7 @@ const D=__SUM__; const M=__META__; const SUBJ=__SUBJ__; const KIND=__KIND__; con
 const P={'1':['1학기',r=>r[4],r=>r[5]],'2n':['2학기 (지금까지)',r=>r[6],r=>r[7]],'2':['2학기 (예상)',r=>r[6],r=>r[8]],'y':['연간 (예상)',r=>r[4]+r[6],r=>r[5]+r[8]]};
 let G='1',PER='y';
 const md=s=>`${+s.slice(4,6)}/${+s.slice(6)}`;
-document.getElementById('meta').textContent=`나이스 시간표 ${md(M.first)}~${md(M.last)} 입력분 (데이터 적재 ${M.loaded}) · 갱신 ${M.made} · 매주 월요일 아침 자동 갱신`;
+document.getElementById('meta').textContent=`나이스 ${md(M.first)}~${md(M.last)} · 갱신 ${M.made.slice(6)}`; document.getElementById('meta').parentElement.title=`나이스 시간표 ${md(M.first)}~${md(M.last)} 입력분 (데이터 적재 ${M.loaded}) · 갱신 ${M.made} · 매주 월요일 아침 자동 갱신`;
 document.getElementById('lastd').textContent=md(M.last);
 document.getElementById('projd').textContent=M.proj?`아직 없는 ${M.proj}을 12/7~12/11 같은 요일 시간표로 채운`:'학년말까지 모두 입력된';
 function seg(id,items,get,set){const el=document.getElementById(id);el.innerHTML='';items.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(get()===k)b.className='on';b.onclick=()=>{set(k);draw()};el.appendChild(b)})}
@@ -295,7 +306,6 @@ function freeCum(items,catsOf,dateOf){const m=new Map(),n={};
     cs.forEach(k=>{const key=k+ph;n[key]=(n[key]||0)+1;o[k]=[ph,n[key]]});m.set(it,o)});return m}
 const cumTxt=v=>v?`<span class="cum" title="자유학기 ${state.f2?v[0]+'기 ':''}${v[1]}번째 시간">${state.f2?v[0]+'기 ':'누적 '}${v[1]}</span>`:'';
 const f2Row=(cols)=>`<tr class="f2"><td colspan="${cols}">▶ 자유학기 2기 시작 (${md(state.f2)})</td></tr>`;
-const phaseTxt=(list,k,dateOf)=>state.f2?` <span style="color:var(--sub)">(1기 ${list.filter(r=>dateOf(r)<state.f2).length} · 2기 ${list.filter(r=>dateOf(r)>=state.f2).length})</span>`:'';
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 
@@ -345,7 +355,12 @@ function drawAll(){
     lb.querySelector('input').onchange=e=>{e.target.checked?on.add(k):on.delete(k);draw()};$('ch_chk').appendChild(lb)});
   const rs=base.filter(r=>cats(r).some(cs=>cs.some(k=>on.has(k))));
   const sel=vis.filter(([k])=>on.has(k));
-  $('ch_sum').innerHTML=`<div class="pill">보이는 줄 <b>${rs.length}</b></div>`+sel.map(([k,l,col])=>`<div class="pill" style="border-color:${col}"><span style="color:${col}">●</span> ${l} <span style="color:var(--sub)">1학년</span> <b>${cnt[k][0]}</b>${FREE.includes(k)?phaseTxt(rs.filter(r=>(CODE[(r[6]||'').trim()]||[]).includes(k)),k,r=>r[3]):''} · <span style="color:var(--sub)">2학년</span> <b>${cnt[k][1]}</b> · <span style="color:var(--sub)">3학년</span> <b>${cnt[k][2]}</b></div>`).join('');
+  const ph=(L,dateOf)=>{const x=L.filter(r=>dateOf(r)<state.f2).length;return [x,L.length-x]};
+  let t='<div class="wrap"><table><tr><th>구분</th><th>1학년</th><th>2학년</th><th>3학년</th><th>계</th></tr>';const TT3=[0,0,0];
+  sel.forEach(([k,l,col])=>{const v=cnt[k];v.forEach((x,i)=>TT3[i]+=x);t+=`<tr><td class="t"><span style="color:${col}">●</span> ${l}</td>${v.map(x=>`<td>${x}</td>`).join('')}<td><b>${v[0]+v[1]+v[2]}</b></td></tr>`;
+    if(FREE.includes(k)&&state.f2){const [x,y]=ph(rs.filter(r=>(CODE[(r[6]||'').trim()]||[]).includes(k)),r=>r[3]);t+=`<tr class="subr"><td class="t">　└ 1기</td><td>${x}</td><td></td><td></td><td>${x}</td></tr><tr class="subr"><td class="t">　└ 2기 (${md(state.f2)}~)</td><td>${y}</td><td></td><td></td><td>${y}</td></tr>`}});
+  t+=`<tr class="sum"><td class="t">합계</td>${TT3.map(x=>`<td>${x}</td>`).join('')}<td>${TT3[0]+TT3[1]+TT3[2]}</td></tr></table></div>`;
+  $('ch_mtitle').textContent='전체 학년 창체별 시수'; $('ch_sum').innerHTML=`<p class="mh">보이는 줄 <b>${rs.length}</b>개 · ${state.s||'전체 학기'}${state.dept?' · '+state.dept:''} · 계획표 기준(학년별 시간)</p>`+t+`<p class="note">진로(봉사)는 진로·봉사 양쪽에 셉니다. 학교스포츠클럽(정규 시간)은 반을 고르면 보입니다.</p>`;
   const cell=(code,cv)=>{code=(code||'').trim();if(!code)return '';const cs=CODE[code];if(!cs)return `<span style="color:var(--sub)">${code}</span>`;
     return cs.map(k=>`<span class="tag" style="--c:${CC[k]}${on.has(k)?'':';opacity:.45'}">${cs.length>1?(SHORT[k]||CL[k]):(CODELBL[code]||SHORT[k]||CL[k])}</span>${cumTxt(cv&&cv[k])}`).join(' ')};
   let h='<tr><th>날짜</th><th>교시</th><th>창체활동</th><th>주관부서</th><th>1학년</th><th>2학년</th><th>3학년</th><th>임장</th></tr>'; let mon='';
@@ -373,8 +388,11 @@ function draw(){
   const rs=all.filter(r=>r.cats.some(k=>on.has(k))&&(!state.dept||r.dept.split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r.dept===state.dept));
   // 요약
   const sel=CATS.filter(([k])=>on.has(k)&&!(g!=='1'&&FREE.includes(k)));
-  $('ch_sum').innerHTML=`<div class="pill">보이는 칸 <b>${rs.length}</b>시간</div>`+sel.map(([k,l,col])=>`<div class="pill" style="border-color:${col}"><span style="color:${col}">●</span> ${l} <b>${rs.filter(r=>r.cats.includes(k)).length}</b>${FREE.includes(k)?phaseTxt(rs.filter(r=>r.cats.includes(k)),k,r=>r.d):''}</div>`).join('')+
-    `<div class="pill" style="color:var(--sub)">진로(봉사)는 진로·봉사 양쪽에 셉니다</div>`;
+  let t=`<div class="wrap"><table><tr><th>구분</th><th>${g}-${c} 시간</th></tr>`;
+  sel.forEach(([k,l,col])=>{const L=rs.filter(r=>r.cats.includes(k));t+=`<tr><td class="t"><span style="color:${col}">●</span> ${l}</td><td>${L.length}</td></tr>`;
+    if(FREE.includes(k)&&state.f2){const x=L.filter(r=>r.d<state.f2).length;t+=`<tr class="subr"><td class="t">　└ 1기</td><td>${x}</td></tr><tr class="subr"><td class="t">　└ 2기 (${md(state.f2)}~)</td><td>${L.length-x}</td></tr>`}});
+  t+=`<tr class="sum"><td class="t">보이는 칸 계</td><td>${rs.length}</td></tr></table></div>`;
+  $('ch_mtitle').textContent=`${g}-${c} 창체별 시수`; $('ch_sum').innerHTML=`<p class="mh">${state.s||'전체 학기'}${state.dept?' · '+state.dept:''} · 계획표 + 나이스 시간표</p>`+t+`<p class="note">진로(봉사)는 진로·봉사 양쪽에 세어 합계와 다를 수 있습니다.</p>`;
   // 표
   let h='<tr><th>날짜</th><th>교시</th><th>구분</th><th>창체활동</th><th>주관부서</th><th>임장</th><th>나이스 시간표</th></tr>'; let mon='';
   let f2done=g!=='1'||!state.f2||!FREE.some(k=>on.has(k));
@@ -403,9 +421,12 @@ function initSel(){
   $('ch_all').onclick=()=>{CATS.forEach(([k])=>on.add(k));draw()}; $('ch_none').onclick=()=>{on.clear();draw()};
 }
 function sync(){const q=new URLSearchParams();if(state.g!=='all'){q.set('g',state.g);q.set('c',state.c)}if(state.f2)q.set('f2',state.f2);const t=q.toString();history.replaceState(null,'',t?'?'+t:'./');draw()}
-let liveMsg='계획표 '+M.made+' 기준';
-function meta(){$('ch_meta').innerHTML=`창체 ${liveMsg} · 나이스 시간표 ${md(M.first)}~${md(M.last)}`}
+let liveMsg='계획표 '+M.made.slice(6)+' 기준';
+function meta(){$('ch_meta').textContent=` · ${liveMsg}`}
 initSel(); meta(); draw();
+const modal=$('ch_modal'); $('ch_sumbtn').onclick=()=>{modal.hidden=false;$('ch_mx').focus()};
+$('ch_mx').onclick=()=>modal.hidden=true; modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
 $('ch_t').addEventListener('click',async e=>{const td=e.target.closest('td.act');if(!td)return;const r=SHOWN[+td.dataset.i];if(!r)return;
   if(await copyText(r.what)){toast('복사했습니다: '+r.what);td.classList.add('done');setTimeout(()=>td.classList.remove('done'),800)}else toast('복사하지 못했습니다')});
 fetch(LIVE+'&t='+Date.now()).then(r=>r.json()).then(j=>{if(j.ok&&j.rows&&j.rows.length){CH=j.rows;liveMsg='계획표 실시간';meta();draw()}}).catch(()=>{});
