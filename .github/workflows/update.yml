@@ -1,0 +1,36 @@
+name: 매주 시간표 갱신
+
+on:
+  schedule:
+    - cron: '0 21 * * 0'   # 매주 월요일 06:00 (한국시간)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 나이스 시간표 받기
+        env:
+          NEIS_KEY: ${{ secrets.NEIS_KEY }}
+        run: python tools/fetch.py
+      - name: 페이지 만들기
+        run: python tools/build.py
+      - name: 바뀐 것 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw.csv index.html
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -m "시간표 자동 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          git push

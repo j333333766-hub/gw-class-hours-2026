@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구월중 2026 학급별 교과 시수 (편성표 비교)</title>
+<style>
+:root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--plan:#fff7d6;--low:#fbd5c5;--high:#cfe3f6;--accent:#1d4ed8;--bg:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px 12px}
+h1{font-size:20px;margin:0 0 4px}
+.meta{color:var(--sub);font-size:13px}
+main{max-width:1280px;margin:0 auto;padding:16px 20px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:4px 0 14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:7px 14px;font:inherit;cursor:pointer;color:var(--ink);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff}
+.lbl{font-size:13px;color:var(--sub);margin-right:6px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+th{background:#f1f5f9;font-weight:600;text-align:center}
+td.t{text-align:left}
+tr.plan td{background:var(--plan);font-weight:600}
+tr.sum td{background:#f3f4f6;font-weight:600}
+td.low{background:var(--low)} td.high{background:var(--high)}
+.kind{color:var(--sub);font-size:12px}
+.legend{font-size:13px;color:var(--sub);display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+.notes{font-size:13px;color:#374151}
+.notes li{margin:2px 0}
+.mat th.subj{writing-mode:horizontal-tb;max-width:90px;white-space:normal;font-size:13px}
+@media print{header,section{border:0}.bar{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>구월중학교 2026학년도 학급별·교과별 시수 — 편성표 비교</h1>
+  <div class="meta" id="meta"></div>
+</header>
+<main>
+  <div class="bar">
+    <div><span class="lbl">학년</span><span class="seg" id="gseg"></span></div>
+    <div><span class="lbl">기간</span><span class="seg" id="pseg"></span></div>
+  </div>
+
+  <section>
+    <h2 id="sumTitle"></h2>
+    <div class="wrap"><table id="sum"></table></div>
+    <div class="legend"><span><span class="sw" style="background:var(--plan)"></span>편성 시수</span><span><span class="sw" style="background:var(--low)"></span>편성보다 모자람</span><span><span class="sw" style="background:var(--high)"></span>편성보다 많음</span><span>요약표는 평균 차이 ±0.5 초과, 학급표는 ±2시간 초과에 색</span></div>
+  </section>
+
+  <section>
+    <h2 id="matTitle"></h2>
+    <div class="wrap"><table id="mat" class="mat"></table></div>
+  </section>
+
+  <section id="range">
+    <h2>기간별 교과 합계</h2>
+    <div class="bar" style="margin-top:0">
+      <div><span class="lbl">시작</span><input type="date" id="rFrom"></div>
+      <div><span class="lbl">끝</span><input type="date" id="rTo"></div>
+      <div><span class="lbl">학년</span><span class="seg" id="rgseg"></span></div>
+      <div><span class="seg" id="quick"></span></div>
+    </div>
+    <div class="meta" id="rInfo" style="margin-bottom:8px"></div>
+    <div class="wrap"><table id="rSum"></table></div>
+    <div class="wrap" style="margin-top:12px"><table id="rMat" class="mat"></table></div>
+    <div class="legend">나이스에 입력된 시간표만 셉니다(예상치 없음). 휴업·공휴일 칸은 빼고 [보강]은 넣습니다.</div>
+  </section>
+
+  <section class="notes">
+    <h2>읽는 법</h2>
+    <ul>
+      <li>실제 시수: 나이스 교육정보 개방 포털 「중학교 시간표」(학급별 날짜·교시·과목). 편성 시수: 1학년=2026, 2학년=2025, 3학년=2024 입학생 편성표(자유학기 조정 뒤).</li>
+      <li>1학기는 끝난 학기라 확정값입니다. 2학기는 <b id="lastd"></b>까지 입력된 시간표에, <span id="projd"></span> <b>예상</b>입니다(종업식 1/7).</li>
+      <li>휴업·공휴일 칸(토요휴업일, 추석, 개교기념일, 효체험학습, 수능일 등)은 뺐고, [보강] 수업은 그 교과에 넣었습니다.</li>
+      <li>창체 이름 통합: (창)동아리활동·동아리활동 → 동아리활동(스포츠클럽 포함) = 편성의 창체동아리+스포츠클럽, 자율활동 → 자율·자치활동, 3학년 봉사활동 → 편성의 (예비).</li>
+      <li>동아리는 학기 사이에 시수를 옮겨 운영해 학기별로는 차이가 크지만 연간으로는 거의 맞습니다.</li>
+    </ul>
+  </section>
+</main>
+<script>
+const D=__SUM__; const M=__META__; const SUBJ=__SUBJ__; const KIND=__KIND__; const DAYS=__DAYS__;
+// [학년,반,구분,과목,p1,a1,p2,a2now,e2,보강]
+const P={'1':['1학기',r=>r[4],r=>r[5]],'2n':['2학기 (지금까지)',r=>r[6],r=>r[7]],'2':['2학기 (예상)',r=>r[6],r=>r[8]],'y':['연간 (예상)',r=>r[4]+r[6],r=>r[5]+r[8]]};
+let G='1',PER='y';
+const md=s=>`${+s.slice(4,6)}/${+s.slice(6)}`;
+document.getElementById('meta').textContent=`나이스 시간표 ${md(M.first)}~${md(M.last)} 입력분 (데이터 적재 ${M.loaded}) · 갱신 ${M.made} · 매주 월요일 아침 자동 갱신`;
+document.getElementById('lastd').textContent=md(M.last);
+document.getElementById('projd').textContent=M.proj?`아직 없는 ${M.proj}을 12/7~12/11 같은 요일 시간표로 채운`:'학년말까지 모두 입력된';
+function seg(id,items,get,set){const el=document.getElementById(id);el.innerHTML='';items.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(get()===k)b.className='on';b.onclick=()=>{set(k);draw()};el.appendChild(b)})}
+const f1=x=>Math.round(x*10)/10;
+const sgn=x=>(x>0?'+':'')+x;
+function draw(){
+  seg('gseg',[['1','1학년'],['2','2학년'],['3','3학년']],()=>G,k=>G=k);
+  seg('pseg',[['1','1학기'],['2','2학기(예상)'],['y','연간(예상)'],['2n','2학기 지금까지']],()=>PER,k=>PER=k);
+  const [pname,pf,af]=P[PER]; const rs=D.filter(r=>String(r[0])===G);
+  const subj=[...new Set(rs.map(r=>r[3]))]; const kind={}; rs.forEach(r=>kind[r[3]]=r[2]);
+  const cls=[...new Set(rs.map(r=>r[1]))].sort((a,b)=>a-b);
+  const get=(c,s)=>rs.find(r=>r[1]===c&&r[3]===s);
+  // 요약
+  document.getElementById('sumTitle').textContent=`${G}학년 ${pname} — 과목별 편성과 실제(${cls.length}개 학급)`;
+  let h='<tr><th>구분</th><th>과목</th><th>편성</th><th>실제 평균</th><th>최소</th><th>최대</th><th>차이(평균−편성)</th></tr>';
+  const tot={};
+  subj.forEach(s=>{const v=cls.map(c=>af(get(c,s))),p=pf(get(cls[0],s));if(PER!=='2n'&&p===0&&v.every(x=>x===0))return;
+    const av=f1(v.reduce((a,b)=>a+b,0)/v.length),d=f1(av-p);const k=kind[s];tot[k]=tot[k]||[0,0];tot[k][0]+=p;tot[k][1]+=av;
+    const cl=PER==='2n'?'':(d<-0.5?'low':d>0.5?'high':'');
+    h+=`<tr><td class="t kind">${k}</td><td class="t">${s}</td><td style="background:var(--plan)">${p}</td><td>${av}</td><td>${Math.min(...v)}</td><td>${Math.max(...v)}</td><td class="${cl}">${sgn(d)}</td></tr>`});
+  let all=[0,0];Object.entries(tot).forEach(([k,[p,a]])=>{all[0]+=p;all[1]+=a;h+=`<tr class="sum"><td class="t">${k} 계</td><td></td><td>${p}</td><td>${f1(a)}</td><td></td><td></td><td>${sgn(f1(a-p))}</td></tr>`});
+  h+=`<tr class="sum"><td class="t">총계</td><td></td><td>${all[0]}</td><td>${f1(all[1])}</td><td></td><td></td><td>${sgn(f1(all[1]-all[0]))}</td></tr>`;
+  document.getElementById('sum').innerHTML=h;
+  // 학급표
+  const ss=subj.filter(s=>!(pf(get(cls[0],s))===0&&cls.every(c=>af(get(c,s))===0)));
+  document.getElementById('matTitle').textContent=`${G}학년 ${pname} — 학급별 시수`;
+  let m='<tr><th>학급</th>'+ss.map(s=>`<th class="subj">${s}</th>`).join('')+'<th>합계</th></tr>';
+  const ps=ss.map(s=>pf(get(cls[0],s)));
+  m+='<tr class="plan"><td class="t">편성</td>'+ps.map(p=>`<td>${p}</td>`).join('')+`<td>${ps.reduce((a,b)=>a+b,0)}</td></tr>`;
+  cls.forEach(c=>{let sum=0;m+=`<tr><td class="t">${G}-${c}</td>`+ss.map((s,i)=>{const r=get(c,s),v=af(r);sum+=v;const d=v-ps[i];const cl=PER==='2n'?'':(d<-2?'low':d>2?'high':'');const t=r[9]?` title="보강 ${r[9]}시간 포함"`:'';return `<td class="${cl}"${t}>${v}</td>`}).join('')+`<td>${sum}</td></tr>`});
+  document.getElementById('mat').innerHTML=m;
+}
+draw();
+
+// ---------- 기간별 교과 합계 ----------
+const iso=s=>`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`, ymd=s=>s.replaceAll('-','');
+let RG='1';
+const rFrom=document.getElementById('rFrom'), rTo=document.getElementById('rTo');
+rFrom.min=rTo.min=iso(M.first); rFrom.max=rTo.max=iso(M.last);
+rFrom.value=iso(M.first); rTo.value=iso(M.last);
+rFrom.onchange=rTo.onchange=drawRange;
+const QUICK=[['1학기','20260303','20260722'],['2학기','20260818',M.last],['전체',M.first,M.last]];
+function monday(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function drawRange(){
+  const qs=document.getElementById('quick');qs.innerHTML='';
+  QUICK.forEach(([t,a,b])=>{const btn=document.createElement('button');btn.textContent=t;btn.onclick=()=>{rFrom.value=iso(a);rTo.value=iso(b);drawRange()};qs.appendChild(btn)});
+  const lw=document.createElement('button');lw.textContent='지난주';lw.onclick=()=>{const m=monday(new Date());m.setDate(m.getDate()-7);const e=new Date(m);e.setDate(e.getDate()+6);const f=x=>x.toISOString().slice(0,10);rFrom.value=f(new Date(m.getTime()+9*36e5));rTo.value=f(new Date(e.getTime()+9*36e5));drawRange()};qs.appendChild(lw);
+  seg('rgseg',[['1','1학년'],['2','2학년'],['3','3학년'],['all','전체']],()=>RG,k=>{RG=k;drawRange()});
+  let a=ymd(rFrom.value),b=ymd(rTo.value); if(a>b)[a,b]=[b,a];
+  const cnt={}; // key -> counts array by subject index
+  const dayset=new Set();
+  Object.entries(DAYS).forEach(([k,dd])=>{const g=k.split('-')[0];const arr=cnt[k]=new Array(SUBJ[g].length).fill(0);
+    for(const [d,s] of Object.entries(dd)){if(d<a||d>b)continue;dayset.add(d);for(const ch of s)arr[ch.charCodeAt(0)-65]++}});
+  document.getElementById('rInfo').textContent=`${md(a)} ~ ${md(b)} · 시간표가 있는 날 ${dayset.size}일`;
+  const sumT=document.getElementById('rSum'), matT=document.getElementById('rMat');
+  if(RG==='all'){
+    const names=[];['1','2','3'].forEach(g=>SUBJ[g].forEach((n,i)=>{if(!names.find(x=>x[0]===n))names.push([n,KIND[g][i]])}));
+    let h='<tr><th>구분</th><th>과목</th><th>1학년 합계</th><th>2학년 합계</th><th>3학년 합계</th><th>전체 합계</th></tr>';let T=[0,0,0,0];
+    names.forEach(([n,k])=>{const v=['1','2','3'].map(g=>{const i=SUBJ[g].indexOf(n);if(i<0)return null;return Object.entries(cnt).filter(([kk])=>kk.split('-')[0]===g).reduce((s,[,arr])=>s+arr[i],0)});
+      const t=v.reduce((s,x)=>s+(x||0),0);if(!t)return;v.forEach((x,j)=>T[j]+=x||0);T[3]+=t;
+      h+=`<tr><td class="t kind">${k}</td><td class="t">${n}</td>${v.map(x=>`<td>${x===null?'':x}</td>`).join('')}<td><b>${t}</b></td></tr>`});
+    h+=`<tr class="sum"><td class="t">총계</td><td></td>${T.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+    sumT.innerHTML=h; matT.innerHTML=''; return;
+  }
+  const g=RG, keys=Object.keys(cnt).filter(k=>k.split('-')[0]===g).sort((x,y)=>+x.split('-')[1]-+y.split('-')[1]);
+  const subj=SUBJ[g].map((n,i)=>[n,i]).filter(([,i])=>keys.some(k=>cnt[k][i]));
+  let h=`<tr><th>구분</th><th>과목</th><th>${g}학년 합계(${keys.length}개 학급)</th><th>학급 평균</th><th>최소</th><th>최대</th></tr>`;let T=0;
+  subj.forEach(([n,i])=>{const v=keys.map(k=>cnt[k][i]),t=v.reduce((s,x)=>s+x,0);T+=t;
+    h+=`<tr><td class="t kind">${KIND[g][i]}</td><td class="t">${n}</td><td><b>${t}</b></td><td>${f1(t/v.length)}</td><td>${Math.min(...v)}</td><td>${Math.max(...v)}</td></tr>`});
+  h+=`<tr class="sum"><td class="t">총계</td><td></td><td>${T}</td><td>${f1(T/keys.length)}</td><td></td><td></td></tr>`;sumT.innerHTML=h;
+  let m='<tr><th>학급</th>'+subj.map(([n])=>`<th class="subj">${n}</th>`).join('')+'<th>합계</th></tr>';
+  keys.forEach(k=>{const arr=subj.map(([,i])=>cnt[k][i]);m+=`<tr><td class="t">${k}</td>${arr.map(x=>`<td>${x}</td>`).join('')}<td>${arr.reduce((s,x)=>s+x,0)}</td></tr>`});
+  const tot=subj.map(([,i])=>keys.reduce((s,k)=>s+cnt[k][i],0));
+  m+=`<tr class="sum"><td class="t">합계</td>${tot.map(x=>`<td>${x}</td>`).join('')}<td>${tot.reduce((s,x)=>s+x,0)}</td></tr>`;matT.innerHTML=m;
+}
+drawRange();
+</script>
+</body>
+</html>
