@@ -6,7 +6,7 @@
 <title>구월중 2026 교과 시수·창체 활동</title>
 <meta name="built" content="__BUILT__">
 <style>
-:root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--plan:#fff7d6;--low:#fbd5c5;--high:#cfe3f6;--accent:#1d4ed8;--bg:#f8fafc}
+:root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--grid:#d4d4d4;--plan:#fff2cc;--low:#ffc7ce;--high:#ddebf7;--accent:#1d4ed8;--bg:#f8fafc}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
 header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px 12px;position:relative}
@@ -27,19 +27,24 @@ main{max-width:1280px;margin:0 auto;padding:16px 20px 40px}
 section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
 h2{font-size:16px;margin:0 0 10px}
 .wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
-th{background:#f1f5f9;font-weight:600;text-align:center}
+/* 표: 엑셀 시트처럼 */
+.wrap{border:1px solid #bfbfbf}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px;background:#fff;font-family:"Malgun Gothic","Pretendard","Apple SD Gothic Neo",sans-serif}
+th,td{border:1px solid var(--grid);padding:3px 8px;height:25px;text-align:right;white-space:nowrap;line-height:1.35}
+.wrap table tr>*:first-child{border-left:0} .wrap table tr>*:last-child{border-right:0} .wrap table tr:first-child>*{border-top:0} .wrap table tr:last-child>*{border-bottom:0}
+th{background:#f2f2f2;color:#262626;font-weight:600;text-align:center;border-bottom:1px solid #a6a6a6}
 td.t{text-align:left}
 tr.plan td{background:var(--plan);font-weight:600}
-tr.sum td{background:#f3f4f6;font-weight:600}
-td.low{background:var(--low)} td.high{background:var(--high)}
-.kind{color:var(--sub);font-size:12px}
+tr.sum td{background:#f2f2f2;font-weight:700;border-top:1px solid #a6a6a6}
+tr.sum+tr.sum td{border-top:1px solid var(--grid)}
+td.low{background:var(--low);color:#9c0006} td.high{background:var(--high);color:#1f4e79}
+tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
+.kind{color:#595959;font-size:12px}
 .legend{font-size:13px;color:var(--sub);display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+.sw{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px;border:1px solid #bfbfbf}
 .notes{font-size:13px;color:#374151}
 .notes li{margin:2px 0}
-.mat th.subj{writing-mode:horizontal-tb;max-width:90px;white-space:normal;font-size:13px}
+.mat th.subj{writing-mode:horizontal-tb;max-width:90px;white-space:normal;font-size:12px;vertical-align:bottom}
 @media print{header,section{border:0}.bar{display:none}}
 .tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
 .tabs a{padding:9px 16px;text-decoration:none;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -54,24 +59,26 @@ td.low{background:var(--low)} td.high{background:var(--high)}
 #tab-chang .chk input{accent-color:var(--c);margin:0}
 #tab-chang .chk .n{font-size:12px;color:var(--sub)}
 #tab-chang .tiny{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit}
-#tab-chang .wrap{overflow-x:auto}
-#tab-chang table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-#tab-chang th,#tab-chang td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
-#tab-chang th{background:#f1f5f9;font-weight:600;white-space:nowrap}
+#tab-chang td{vertical-align:middle}
 #tab-chang td.c{text-align:center;white-space:nowrap}
-#tab-chang .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;color:#fff;background:var(--c);white-space:nowrap}
+#tab-chang .tag{display:inline-block;border-left:3px solid var(--c);padding:0 6px;font-size:12px;color:#262626;background:color-mix(in srgb,var(--c) 10%,#fff);white-space:nowrap}
+#tab-chang td.act{cursor:copy}
+#tab-chang td.act:hover{text-decoration:underline;text-decoration-color:#217346;text-underline-offset:3px}
+#tab-chang td.act.done{background:#e2efda}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#262626;color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:9}
+#toast.on{opacity:1}
 #tab-chang tr.warn td{background:var(--warn)}
-#tab-chang .neis{font-size:13px;color:var(--sub)}
+#tab-chang .neis{font-size:12px;color:#595959}
 #tab-chang .neis.bad{color:#b45309;font-weight:600}
 #tab-chang .sumrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 #tab-chang .pill{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff}
 #tab-chang .pill b{font-size:16px}
-#tab-chang tr.month td{background:#f8fafc;font-weight:600;color:var(--sub);font-size:13px}
+#tab-chang tr.month td{background:#f2f2f2;font-weight:700;color:#262626;border-top:1px solid #a6a6a6}
 @media print{#tab-chang .row,#tab-chang .chk{display:none}}
 #tab-chang th,#tab-chang td{text-align:left;white-space:normal}
 #tab-chang td.c{text-align:center;white-space:nowrap}
 #tab-chang th{text-align:center;white-space:nowrap}
-#tab-chang{--warn:#fff1e6}
+#tab-chang{--warn:#fce4d6}
 </style>
 </head>
 <body>
@@ -146,6 +153,7 @@ td.low{background:var(--low)} td.high{background:var(--high)}
   </section>
   </div>
 </main>
+<div id="toast"></div>
 <script>
 const D=__SUM__; const M=__META__; const SUBJ=__SUBJ__; const KIND=__KIND__; const DAYS=__DAYS__;
 // [학년,반,구분,과목,p1,a1,p2,a2now,e2,보강]
@@ -262,18 +270,21 @@ sBtn.onclick=async()=>{
 const NAMES=__NAMES__, TT=__TT__, CPLAN=__CPLAN__;
 let CH=__CH__;   // [학기,주관부서,창체활동,날짜,요일,교시,1학년,2학년,3학년,임장]
 const LIVE='https://script.google.com/macros/s/AKfycbwKZUq_EtaSj09Wmvs07EUZHMaPhLAIPi9cPO2LF13QiT3LFiwK1rMQ-Fa7RD-x85DUxw/exec?action=chang';
-const CATS=[['자율','자율·자치','#2563eb'],['동아리','동아리','#059669'],['진로','진로','#d97706'],['봉사','봉사','#db2777'],['스포츠','스포츠클럽','#7c3aed'],['자유학기','자유학기','#0891b2']];
+const CATS=[['자율','자율·자치','#2563eb'],['동아리','동아리','#059669'],['진로','진로','#d97706'],['봉사','봉사','#db2777'],['스포츠정규','학교스포츠클럽(정규 시간)','#7c3aed'],['스포츠','스포츠클럽(정규 시간 외)','#c026d3'],['자유학기','자유학기','#0891b2']];
+const SHORT={'스포츠정규':'스포츠(정규)','스포츠':'스포츠(정규 외)'};
 const CC=Object.fromEntries(CATS.map(([k,,c])=>[k,c])), CL=Object.fromEntries(CATS.map(([k,l])=>[k,l]));
-const CODE={'자':['자율'],'동':['동아리'],'진':['진로'],'진(봉)':['진로','봉사'],'봉':['봉사'],'스':['스포츠'],'스(기본)':['스포츠'],'자유(진)':['자유학기']};
-const CODELBL={'진(봉)':'진로(봉사)','자유(진)':'자유학기(진로)','스(기본)':'스포츠클럽(기본)'};
+const CODE={'자':['자율'],'동':['동아리'],'진':['진로'],'진(봉)':['진로','봉사'],'봉':['봉사'],'스':['스포츠'],'스(기본)':['스포츠정규'],'자유(진)':['자유학기']};
+const CODELBL={'진(봉)':'진로(봉사)','자유(진)':'자유학기(진로)'};
 function neisCat(n){n=n.replace('[보강]','').replace('(창)','');
   if(n.startsWith('(자)'))return 'neis-자유학기';
   if(n.includes('자율'))return '자율'; if(n.includes('동아리'))return '동아리'; if(n.includes('진로활동'))return '진로'; if(n.includes('봉사'))return '봉사'; return null}
 const WD='일월화수목금토';
 const md=s=>`${+s.slice(4,6)}/${+s.slice(6)}`;
 const $=id=>document.getElementById(id);
-const on=new Set(['자율','동아리','진로','봉사','스포츠']);
-let state={g:'1',c:'1',s:'',dept:''};
+const on=new Set(['자율','동아리','진로','봉사','스포츠정규','스포츠']);
+let state={g:'1',c:'1',s:'',dept:''}; let SHOWN=[];
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 
 function rowsFor(g,c){
   const tt=TT[`${g}-${c}`]||{}; const out=new Map(); const gi=6+(+g-1);
@@ -281,11 +292,11 @@ function rowsFor(g,c){
     const nm=tt[r[3]]?tt[r[3]][r[5]-1]:undefined; const neis=nm&&nm!=='.'?NAMES[nm.charCodeAt(0)-256]:'';
     const cats=CODE[code]||[]; const nc=neis?neisCat(neis):null;
     const warn=!neis?'나이스 칸 없음':(nc===null?'나이스는 '+neis:'');
-    out.set(r[3]+'-'+r[5],{d:r[3],p:r[5],sem:r[0],dept:r[1],what:r[2],who:r[9],code,cats,label:CODELBL[code]||CL[cats[0]]||code,neis,warn})});
+    out.set(r[3]+'-'+r[5],{d:r[3],p:r[5],sem:r[0],dept:r[1],what:r[2],who:r[9],code,cats,label:CODELBL[code]||SHORT[cats[0]]||CL[cats[0]]||code,neis,warn})});
   Object.entries(tt).forEach(([d,s])=>{[...s].forEach((ch,i)=>{if(ch==='.')return;const n=NAMES[ch.charCodeAt(0)-256];let c=neisCat(n);if(!c)return;const k=d+'-'+(i+1);if(out.has(k))return;
     let cats,label,what;
     if(c==='neis-자유학기'){cats=['자유학기'];label='자유학기';what=n.replace('(자)','')+' (자유학기 정규 시간)'}
-    else if(c==='동아리'){cats=['스포츠'];label='스포츠클럽(기본)';what='학교스포츠클럽 (정규 시간)'}
+    else if(c==='동아리'){cats=['스포츠정규'];label=SHORT['스포츠정규'];what='학교스포츠클럽 (정규 시간)'}
     else {cats=[c];label=CL[c];what='(창체 계획표에 없음)'}
     const sem=d<'20260801'?'1학기':'2학기';
     out.set(k,{d,p:i+1,sem,dept:'',what,who:'',code:'',cats,label,neis:n,warn:c==='동아리'||c==='neis-자유학기'?'':'계획표에 없음'})})});
@@ -308,16 +319,16 @@ function draw(){
     `<div class="pill" style="color:var(--sub)">진로(봉사)는 진로·봉사 양쪽에 셉니다</div>`;
   // 표
   let h='<tr><th>날짜</th><th>교시</th><th>구분</th><th>창체활동</th><th>주관부서</th><th>임장</th><th>나이스 시간표</th></tr>'; let mon='';
-  rs.forEach(r=>{const m=r.d.slice(4,6); if(m!==mon){mon=m;h+=`<tr class="month"><td colspan="7">${+m}월</td></tr>`}
+  rs.forEach((r,i)=>{const m=r.d.slice(4,6); if(m!==mon){mon=m;h+=`<tr class="month"><td colspan="7">${+m}월</td></tr>`}
     const dt=new Date(+r.d.slice(0,4),+r.d.slice(4,6)-1,+r.d.slice(6));
     h+=`<tr class="${r.warn&&r.warn!=='계획표에 없음'?'warn':''}"><td class="c">${md(r.d)} (${WD[dt.getDay()]})</td><td class="c">${r.p}</td>`+
-      `<td class="c">${r.cats.map(k=>`<span class="tag" style="--c:${CC[k]}">${r.cats.length>1?CL[k]:r.label}</span>`).join(' ')}</td>`+
-      `<td>${r.what}</td><td class="c">${r.dept}</td><td class="c">${r.who}</td><td class="neis ${r.warn&&r.warn!=='계획표에 없음'?'bad':''}">${r.neis||''}${r.warn?` · ${r.warn}`:''}</td></tr>`});
+      `<td class="c">${r.cats.map(k=>`<span class="tag" style="--c:${CC[k]}">${r.cats.length>1?(SHORT[k]||CL[k]):r.label}</span>`).join(' ')}</td>`+
+      `<td class="act" data-i="${i}" title="누르면 복사">${r.what}</td><td class="c">${r.dept}</td><td class="c">${r.who}</td><td class="neis ${r.warn&&r.warn!=='계획표에 없음'?'bad':''}">${r.neis||''}${r.warn?` · ${r.warn}`:''}</td></tr>`});
   if(!rs.length) h+='<tr><td colspan="7" class="c" style="color:var(--sub)">고른 구분에 해당하는 활동이 없습니다</td></tr>';
-  $('ch_t').innerHTML=h;
+  $('ch_t').innerHTML=h; SHOWN=rs;
   const p=CPLAN[g]||{};
   $('ch_foot').innerHTML=`창체 계획표(스프레드시트 「창체」)와 ${g}-${c} 나이스 시간표를 날짜·교시로 맞춘 목록입니다. 주황 칸은 계획표와 나이스 시간표가 다른 곳입니다. `+
-    `계획표에 없는 나이스 주간 동아리 칸은 스포츠클럽(기본)으로 봅니다.`;
+    `계획표에 없는 나이스 주간 동아리 칸은 학교스포츠클럽(정규 시간)으로, 계획표에 '스'로 적힌 행사는 스포츠클럽(정규 시간 외)으로 나눕니다. 창체활동 이름을 누르면 복사됩니다.`;
 }
 function initSel(){
   const gs=$('ch_g'),cs=$('ch_c');['1','2','3'].forEach(g=>gs.add(new Option(g+'학년',g)));
@@ -332,6 +343,8 @@ function sync(){history.replaceState(null,'',`?g=${state.g}&c=${state.c}#chang`)
 let liveMsg='계획표 '+M.made+' 기준';
 function meta(){$('ch_meta').innerHTML=`창체 ${liveMsg} · 나이스 시간표 ${md(M.first)}~${md(M.last)}`}
 initSel(); meta(); draw();
+$('ch_t').addEventListener('click',async e=>{const td=e.target.closest('td.act');if(!td)return;const r=SHOWN[+td.dataset.i];if(!r)return;
+  if(await copyText(r.what)){toast('복사했습니다: '+r.what);td.classList.add('done');setTimeout(()=>td.classList.remove('done'),800)}else toast('복사하지 못했습니다')});
 fetch(LIVE+'&t='+Date.now()).then(r=>r.json()).then(j=>{if(j.ok&&j.rows&&j.rows.length){CH=j.rows;liveMsg='계획표 실시간';meta();draw()}}).catch(()=>{});
 
 })();
