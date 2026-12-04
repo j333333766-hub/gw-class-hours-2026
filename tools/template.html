@@ -81,6 +81,9 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
 .mbox tr.subr td{color:#0f766e;font-size:12px;background:#f0fdfa}
 .mbox .note{font-size:12px;color:var(--sub);margin:8px 0 0}
 #tab-chang .plan{font-size:11px;color:#9ca3af;margin-top:1px}
+#tab-chang .f2st{font-size:12px;padding:1px 6px;border-radius:4px;margin-left:4px}
+#tab-chang .f2st.school{background:#ccfbf1;color:#0f766e}#tab-chang .f2st.preview{background:#ffedd5;color:#c2410c}#tab-chang .f2st.none{color:var(--sub)}
+#tab-chang #ch_pin{font:inherit;font-size:13px;padding:2px 6px;border:1px solid var(--line);border-radius:6px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#262626;color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:9}
 #toast.on{opacity:1}
 #tab-chang tr.warn td{background:var(--warn)}
@@ -153,7 +156,7 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
       <div id="ch_cbox"><span class="lbl">반</span><select id="ch_c"></select></div>
       <div><span class="lbl">학기</span><select id="ch_s"><option value="">전체</option><option>1학기</option><option>2학기</option></select></div>
       <div><span class="lbl">주관부서</span><select id="ch_dept"><option value="">전체</option></select></div>
-      <div id="ch_f2box"><span class="lbl">자유학기 2기 시작</span><input type="date" id="ch_f2" min="2026-03-02" max="2027-02-28" title="이 날부터 자유학기 시간을 2기로 다시 셉니다"> <button class="tiny" id="ch_f2x">지우기</button></div>
+      <div id="ch_f2box"><span class="lbl">자유학기 2기 시작</span><input type="date" id="ch_f2" min="2026-03-02" max="2027-02-28" title="이 날부터 자유학기 시간을 2기로 다시 셉니다"> <span id="ch_f2st" class="f2st">불러오는 중</span><span id="ch_f2edit" hidden> <button class="tiny strong" id="ch_f2save">모두에게 저장</button> <button class="tiny" id="ch_f2x">되돌리기</button></span><span id="ch_f2pin" hidden> <input type="password" id="ch_pin" placeholder="비밀번호" size="7" autocomplete="off"> <button class="tiny strong" id="ch_f2ok">확인</button> <button class="tiny" id="ch_f2no">취소</button></span></div>
       <div style="margin-left:auto;display:flex;gap:6px"><button class="tiny" id="ch_all">모두</button><button class="tiny" id="ch_none">모두 해제</button><button class="tiny strong" id="ch_sumbtn">📊 시수 보기</button></div>
     </div>
     <div class="row" style="margin-top:6px">
@@ -286,7 +289,7 @@ sBtn.onclick=async()=>{
 (()=>{
 const NAMES=__NAMES__, TT=__TT__, CPLAN=__CPLAN__;
 let CH=__CH__;   // [학기,주관부서,창체활동,날짜,요일,교시,1학년,2학년,3학년,임장]
-const LIVE='https://script.google.com/macros/s/AKfycbwKZUq_EtaSj09Wmvs07EUZHMaPhLAIPi9cPO2LF13QiT3LFiwK1rMQ-Fa7RD-x85DUxw/exec?action=chang';
+const SYNCURL='https://script.google.com/macros/s/AKfycbwKZUq_EtaSj09Wmvs07EUZHMaPhLAIPi9cPO2LF13QiT3LFiwK1rMQ-Fa7RD-x85DUxw/exec', LIVE=SYNCURL+'?action=chang';
 const CATS=[['자율','자율·자치','#2563eb'],['동아리','동아리','#059669'],['진로','진로','#d97706'],['봉사','봉사','#db2777'],['스포츠정규','학교스포츠클럽(정규 시간)','#7c3aed'],['스포츠','스포츠클럽(정규 시간 외)','#c026d3'],['주제선택','자유학기-주제선택','#0891b2'],['진로탐색','자유학기-진로탐색','#0d9488']];
 const SHORT={'스포츠정규':'스포츠(정규)','스포츠':'스포츠(정규 외)','주제선택':'자유학기(주제)','진로탐색':'자유학기(진로)'};
 const CC=Object.fromEntries(CATS.map(([k,,c])=>[k,c])), CL=Object.fromEntries(CATS.map(([k,l])=>[k,l]));
@@ -300,7 +303,9 @@ const WD='일월화수목금토';
 const md=s=>`${+s.slice(4,6)}/${+s.slice(6)}`;
 const $=id=>document.getElementById(id);
 const on=new Set(['자율','동아리','진로','봉사','스포츠정규','스포츠','주제선택','진로탐색']);
-let state={g:'all',c:'1',s:'',dept:'',f2:localStorage.getItem('gw_free2')||''}; let SHOWN=[];
+let state={g:'all',c:'1',s:'',dept:'',f2:''}; let SHOWN=[];
+let SCHOOLF2=null, PREVIEW=false;   // SCHOOLF2: 서버에 저장된 학교 설정(null=아직 못 받음), PREVIEW: 내 화면에서만 바꿔 보는 중
+try{localStorage.removeItem('gw_free2')}catch(e){}
 // 자유학기 누적: items 순서대로 세고, 2기 시작일(state.f2)부터 다시 셈 → Map(item -> {cat:[기, n]})
 function freeCum(items,catsOf,dateOf){const m=new Map(),n={};
   items.forEach(it=>{const cs=catsOf(it).filter(k=>FREE.includes(k));if(!cs.length)return;const ph=state.f2&&dateOf(it)>=state.f2?2:1;const o={};
@@ -434,16 +439,33 @@ function draw(){
 function initSel(){
   const gs=$('ch_g'),cs=$('ch_c');gs.add(new Option('전체','all'));['1','2','3'].forEach(g=>gs.add(new Option(g+'학년',g)));
   const fill=()=>{cs.innerHTML='';if(state.g==='all')return;Object.keys(TT).filter(k=>k.split('-')[0]===state.g).map(k=>+k.split('-')[1]).sort((a,b)=>a-b).forEach(c=>cs.add(new Option(c+'반',c)));cs.value=state.c};
-  const q=new URLSearchParams(location.search); if(q.get('g'))state.g=q.get('g'); if(q.get('c'))state.c=q.get('c'); if(/^\d{8}$/.test(q.get('f2')||''))state.f2=q.get('f2');
-  const f2=$('ch_f2'); f2.value=state.f2?`${state.f2.slice(0,4)}-${state.f2.slice(4,6)}-${state.f2.slice(6)}`:'';
-  const setF2=v=>{state.f2=v;v?localStorage.setItem('gw_free2',v):localStorage.removeItem('gw_free2');sync()};
-  f2.onchange=()=>setF2(f2.value.replaceAll('-','')); $('ch_f2x').onclick=()=>{f2.value='';setF2('')};
+  const q=new URLSearchParams(location.search); if(q.get('g'))state.g=q.get('g'); if(q.get('c'))state.c=q.get('c'); if(/^\d{8}$/.test(q.get('f2')||'')){state.f2=q.get('f2');PREVIEW=true}
+  const f2=$('ch_f2'); f2show();
+  f2.onchange=()=>{state.f2=f2.value.replaceAll('-','');PREVIEW=SCHOOLF2===null||state.f2!==SCHOOLF2;f2show();sync()};
+  $('ch_f2x').onclick=()=>{state.f2=SCHOOLF2||'';PREVIEW=false;f2show();sync()};
+  $('ch_f2save').onclick=()=>{$('ch_f2edit').hidden=true;$('ch_f2pin').hidden=false;$('ch_pin').value='';$('ch_pin').focus()};
+  $('ch_f2no').onclick=()=>{$('ch_f2pin').hidden=true;f2show()};
+  const save=async()=>{const pin=$('ch_pin').value.trim();if(!pin){$('ch_pin').focus();return}
+    $('ch_f2ok').disabled=true;
+    try{const r=await (await fetch(SYNCURL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'setf2',f2:state.f2,pin})})).json();
+      if(!r.ok)throw new Error(r.msg||'저장하지 못했습니다');
+      SCHOOLF2=r.cfg.f2;state.f2=SCHOOLF2;PREVIEW=false;$('ch_f2pin').hidden=true;f2show();sync();
+      toast(SCHOOLF2?`2기 시작일을 ${md(SCHOOLF2)}로 저장했습니다(모두에게 적용)`:'2기 시작일 설정을 지웠습니다');
+    }catch(e){toast(String(e.message||e));$('ch_pin').select()}finally{$('ch_f2ok').disabled=false}};
+  $('ch_f2ok').onclick=save; $('ch_pin').onkeydown=e=>{if(e.key==='Enter')save()};
   gs.value=state.g; fill();
   gs.onchange=()=>{state.g=gs.value;state.c='1';fill();if(state.g!=='1'&&state.g!=='all')FREE.forEach(k=>on.delete(k));sync()};
   cs.onchange=()=>{state.c=cs.value;sync()}; $('ch_s').onchange=e=>{state.s=e.target.value;draw()}; $('ch_dept').onchange=e=>{state.dept=e.target.value;draw()};
   $('ch_all').onclick=()=>{CATS.forEach(([k])=>on.add(k));draw()}; $('ch_none').onclick=()=>{on.clear();draw()};
 }
-function sync(){const q=new URLSearchParams();if(state.g!=='all'){q.set('g',state.g);q.set('c',state.c)}if(state.f2)q.set('f2',state.f2);const t=q.toString();history.replaceState(null,'',t?'?'+t:'./');draw()}
+function f2show(){const f2=$('ch_f2');f2.value=state.f2?`${state.f2.slice(0,4)}-${state.f2.slice(4,6)}-${state.f2.slice(6)}`:'';
+  const st=$('ch_f2st');
+  if(PREVIEW){st.className='f2st preview';st.textContent='미리 보기(저장 안 됨)'}
+  else if(SCHOOLF2===null){st.className='f2st none';st.textContent='불러오는 중'}
+  else if(SCHOOLF2){st.className='f2st school';st.textContent='학교 설정'}
+  else {st.className='f2st none';st.textContent='설정 안 됨'}
+  $('ch_f2edit').hidden=!PREVIEW||!$('ch_f2pin').hidden}
+function sync(){const q=new URLSearchParams();if(state.g!=='all'){q.set('g',state.g);q.set('c',state.c)}if(PREVIEW&&state.f2)q.set('f2',state.f2);const t=q.toString();try{history.replaceState(null,'',t?'?'+t:location.pathname)}catch(e){}draw()}
 let liveMsg='계획표 '+M.made.slice(6)+' 기준';
 function meta(){$('ch_meta').textContent=` · ${liveMsg}`}
 initSel(); meta(); draw();
@@ -452,7 +474,10 @@ $('ch_mx').onclick=()=>modal.hidden=true; modal.addEventListener('click',e=>{if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.hidden=true});
 $('ch_t').addEventListener('click',async e=>{const td=e.target.closest('td.act');if(!td)return;const r=SHOWN[+td.dataset.i];if(!r)return;
   if(await copyText(r.what)){toast('복사했습니다: '+r.what);td.classList.add('done');setTimeout(()=>td.classList.remove('done'),800)}else toast('복사하지 못했습니다')});
-fetch(LIVE+'&t='+Date.now()).then(r=>r.json()).then(j=>{if(j.ok&&j.rows&&j.rows.length){CH=j.rows;liveMsg='계획표 실시간';meta();draw()}}).catch(()=>{});
+fetch(LIVE+'&t='+Date.now()).then(r=>r.json()).then(j=>{
+  if(j.cfg){SCHOOLF2=j.cfg.f2||'';if(!PREVIEW)state.f2=SCHOOLF2;else if(state.f2===SCHOOLF2)PREVIEW=false;f2show()}
+  if(j.ok&&j.rows&&j.rows.length){CH=j.rows;liveMsg='계획표 실시간';meta()}
+  draw()}).catch(()=>{if(SCHOOLF2===null){const st=$('ch_f2st');st.className='f2st none';st.textContent='학교 설정을 못 불러옴'}});
 
 })();
 </script>
