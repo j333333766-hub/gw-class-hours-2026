@@ -88,7 +88,7 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
   <div class="syncbox"><button class="sync" id="syncBtn" title="나이스 시간표를 다시 받아 이 페이지를 새로 만듭니다(2~3분)">⟳ 지금 동기화</button><div id="syncMsg"></div></div>
 </header>
 <main>
-  <nav class="tabs"><a href="#hours" id="tabA">학급별 교과 시수</a><a href="#chang" id="tabB">반별 창체 활동</a></nav>
+  <nav class="tabs"><a href="#chang" id="tabB">반별 창체 활동</a><a href="#hours" id="tabA">학급별 교과 시수</a></nav>
   <div id="tab-hours">
   <div class="bar">
     <div><span class="lbl">학년</span><span class="seg" id="gseg"></span></div>
@@ -138,7 +138,7 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
   <section>
     <div class="row">
       <div><span class="lbl">학년</span><select id="ch_g"></select></div>
-      <div><span class="lbl">반</span><select id="ch_c"></select></div>
+      <div id="ch_cbox"><span class="lbl">반</span><select id="ch_c"></select></div>
       <div><span class="lbl">학기</span><select id="ch_s"><option value="">전체</option><option>1학기</option><option>2학기</option></select></div>
       <div><span class="lbl">주관부서</span><select id="ch_dept"><option value="">전체</option></select></div>
     </div>
@@ -283,7 +283,7 @@ const WD='일월화수목금토';
 const md=s=>`${+s.slice(4,6)}/${+s.slice(6)}`;
 const $=id=>document.getElementById(id);
 const on=new Set(['자율','동아리','진로','봉사','스포츠정규','스포츠']);
-let state={g:'1',c:'1',s:'',dept:''}; let SHOWN=[];
+let state={g:'all',c:'1',s:'',dept:''}; let SHOWN=[];
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 
@@ -304,7 +304,35 @@ function rowsFor(g,c){
   return [...out.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.p-b.p);
 }
 
+function drawAll(){
+  const depts=[...new Set(CH.map(r=>r[1]).filter(Boolean))].sort();
+  const ds=$('ch_dept'); if(ds.options.length===1) depts.forEach(d=>ds.add(new Option(d,d)));
+  const base=CH.filter(r=>(!state.s||r[0]===state.s)&&(!state.dept||r[1].split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r[1]===state.dept));
+  const cats=r=>[0,1,2].map(i=>{const code=(r[6+i]||'').trim();return CODE[code]||[]});
+  const cnt={}; CATS.forEach(([k])=>cnt[k]=[0,0,0]); base.forEach(r=>cats(r).forEach((cs,i)=>cs.forEach(k=>cnt[k][i]++)));
+  $('ch_chk').innerHTML='';
+  const vis=CATS.filter(([k])=>k!=='스포츠정규');
+  vis.forEach(([k,l,col])=>{const lb=document.createElement('label');lb.style.setProperty('--c',col);if(on.has(k))lb.className='on';
+    lb.innerHTML=`<input type="checkbox" ${on.has(k)?'checked':''}> ${l} <span class="n">${cnt[k].reduce((a,b)=>a+b,0)}</span>`;
+    lb.querySelector('input').onchange=e=>{e.target.checked?on.add(k):on.delete(k);draw()};$('ch_chk').appendChild(lb)});
+  const rs=base.filter(r=>cats(r).some(cs=>cs.some(k=>on.has(k))));
+  const sel=vis.filter(([k])=>on.has(k));
+  $('ch_sum').innerHTML=`<div class="pill">보이는 줄 <b>${rs.length}</b></div>`+sel.map(([k,l,col])=>`<div class="pill" style="border-color:${col}"><span style="color:${col}">●</span> ${l} <span style="color:var(--sub)">1학년</span> <b>${cnt[k][0]}</b> · <span style="color:var(--sub)">2학년</span> <b>${cnt[k][1]}</b> · <span style="color:var(--sub)">3학년</span> <b>${cnt[k][2]}</b></div>`).join('');
+  const cell=code=>{code=(code||'').trim();if(!code)return '';const cs=CODE[code];if(!cs)return `<span style="color:var(--sub)">${code}</span>`;
+    return cs.map(k=>`<span class="tag" style="--c:${CC[k]}${on.has(k)?'':';opacity:.45'}">${cs.length>1?(SHORT[k]||CL[k]):(CODELBL[code]||SHORT[k]||CL[k])}</span>`).join(' ')};
+  let h='<tr><th>날짜</th><th>교시</th><th>창체활동</th><th>주관부서</th><th>1학년</th><th>2학년</th><th>3학년</th><th>임장</th></tr>'; let mon='';
+  const shown=[];
+  rs.forEach(r=>{const m=r[3].slice(4,6); if(m!==mon){mon=m;h+=`<tr class="month"><td colspan="8">${+m}월</td></tr>`}
+    const dt=new Date(+r[3].slice(0,4),+r[3].slice(4,6)-1,+r[3].slice(6)); shown.push({what:r[2]});
+    h+=`<tr><td class="c">${md(r[3])} (${WD[dt.getDay()]})</td><td class="c">${r[5]}</td><td class="act" data-i="${shown.length-1}" title="누르면 복사">${r[2]}</td><td class="c">${r[1]}</td>`+
+      [6,7,8].map(i=>`<td class="c">${cell(r[i])}</td>`).join('')+`<td class="c">${r[9]}</td></tr>`});
+  if(!rs.length) h+='<tr><td colspan="8" class="c" style="color:var(--sub)">고른 구분에 해당하는 활동이 없습니다</td></tr>';
+  $('ch_t').innerHTML=h; SHOWN=shown;
+  $('ch_foot').innerHTML='창체 계획표(스프레드시트 「창체」) 전체 학년 목록입니다. 학교스포츠클럽(정규 시간)은 반마다 나이스 시간표에만 있어 여기에는 나오지 않습니다(학년·반을 고르면 보입니다). 창체활동 이름을 누르면 복사됩니다.';
+}
 function draw(){
+  $('ch_cbox').style.display=state.g==='all'?'none':'';
+  if(state.g==='all') return drawAll();
   const g=state.g,c=+state.c; const all=rowsFor(g,c).filter(r=>!state.s||r.sem===state.s);
   const depts=[...new Set(CH.map(r=>r[1]).filter(Boolean))].sort();
   const ds=$('ch_dept'); if(ds.options.length===1) depts.forEach(d=>ds.add(new Option(d,d)));
@@ -332,15 +360,15 @@ function draw(){
     `계획표에 없는 나이스 주간 동아리 칸은 학교스포츠클럽(정규 시간)으로, 계획표에 '스'로 적힌 행사는 스포츠클럽(정규 시간 외)으로 나눕니다. 창체활동 이름을 누르면 복사됩니다.`;
 }
 function initSel(){
-  const gs=$('ch_g'),cs=$('ch_c');['1','2','3'].forEach(g=>gs.add(new Option(g+'학년',g)));
-  const fill=()=>{cs.innerHTML='';Object.keys(TT).filter(k=>k.split('-')[0]===state.g).map(k=>+k.split('-')[1]).sort((a,b)=>a-b).forEach(c=>cs.add(new Option(c+'반',c)));cs.value=state.c};
+  const gs=$('ch_g'),cs=$('ch_c');gs.add(new Option('전체','all'));['1','2','3'].forEach(g=>gs.add(new Option(g+'학년',g)));
+  const fill=()=>{cs.innerHTML='';if(state.g==='all')return;Object.keys(TT).filter(k=>k.split('-')[0]===state.g).map(k=>+k.split('-')[1]).sort((a,b)=>a-b).forEach(c=>cs.add(new Option(c+'반',c)));cs.value=state.c};
   const q=new URLSearchParams(location.search); if(q.get('g'))state.g=q.get('g'); if(q.get('c'))state.c=q.get('c');
   gs.value=state.g; fill();
-  gs.onchange=()=>{state.g=gs.value;state.c='1';fill();if(state.g!=='1')on.delete('자유학기');sync()};
+  gs.onchange=()=>{state.g=gs.value;state.c='1';fill();if(state.g!=='1'&&state.g!=='all')on.delete('자유학기');sync()};
   cs.onchange=()=>{state.c=cs.value;sync()}; $('ch_s').onchange=e=>{state.s=e.target.value;draw()}; $('ch_dept').onchange=e=>{state.dept=e.target.value;draw()};
   $('ch_all').onclick=()=>{CATS.forEach(([k])=>on.add(k));draw()}; $('ch_none').onclick=()=>{on.clear();draw()};
 }
-function sync(){history.replaceState(null,'',`?g=${state.g}&c=${state.c}#chang`);draw()}
+function sync(){history.replaceState(null,'',state.g==='all'?'./':`?g=${state.g}&c=${state.c}`);draw()}
 let liveMsg='계획표 '+M.made+' 기준';
 function meta(){$('ch_meta').innerHTML=`창체 ${liveMsg} · 나이스 시간표 ${md(M.first)}~${md(M.last)}`}
 initSel(); meta(); draw();
@@ -351,7 +379,7 @@ fetch(LIVE+'&t='+Date.now()).then(r=>r.json()).then(j=>{if(j.ok&&j.rows&&j.rows.
 })();
 </script>
 <script>
-function showTab(){const c=location.hash==='#chang';document.getElementById('tab-hours').hidden=c;document.getElementById('tab-chang').hidden=!c;
+function showTab(){const c=location.hash!=='#hours';document.getElementById('tab-hours').hidden=c;document.getElementById('tab-chang').hidden=!c;
 document.getElementById('tabA').className=c?'':'on';document.getElementById('tabB').className=c?'on':''}
 window.addEventListener('hashchange',showTab);showTab();
 </script>
