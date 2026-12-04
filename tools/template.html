@@ -65,6 +65,9 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
 #tab-chang td.act{cursor:copy}
 #tab-chang td.act:hover{text-decoration:underline;text-decoration-color:#217346;text-underline-offset:3px}
 #tab-chang td.act.done{background:#e2efda}
+#tab-chang .cum{font-size:11px;color:#0f766e;margin-left:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tab-chang tr.f2 td{background:#ccfbf1;color:#0f766e;font-weight:700;border-top:2px solid #0d9488}
+#tab-chang input[type=date]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#262626;color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:9}
 #toast.on{opacity:1}
 #tab-chang tr.warn td{background:var(--warn)}
@@ -141,6 +144,7 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
       <div id="ch_cbox"><span class="lbl">반</span><select id="ch_c"></select></div>
       <div><span class="lbl">학기</span><select id="ch_s"><option value="">전체</option><option>1학기</option><option>2학기</option></select></div>
       <div><span class="lbl">주관부서</span><select id="ch_dept"><option value="">전체</option></select></div>
+      <div id="ch_f2box"><span class="lbl">자유학기 2기 시작</span><input type="date" id="ch_f2" min="2026-03-02" max="2027-02-28" title="이 날부터 자유학기 시간을 2기로 다시 셉니다"> <button class="tiny" id="ch_f2x">지우기</button></div>
     </div>
     <div class="row" style="margin-top:12px">
       <div class="chk" id="ch_chk"></div>
@@ -284,7 +288,14 @@ const WD='일월화수목금토';
 const md=s=>`${+s.slice(4,6)}/${+s.slice(6)}`;
 const $=id=>document.getElementById(id);
 const on=new Set(['자율','동아리','진로','봉사','스포츠정규','스포츠','주제선택','진로탐색']);
-let state={g:'all',c:'1',s:'',dept:''}; let SHOWN=[];
+let state={g:'all',c:'1',s:'',dept:'',f2:localStorage.getItem('gw_free2')||''}; let SHOWN=[];
+// 자유학기 누적: items 순서대로 세고, 2기 시작일(state.f2)부터 다시 셈 → Map(item -> {cat:[기, n]})
+function freeCum(items,catsOf,dateOf){const m=new Map(),n={};
+  items.forEach(it=>{const cs=catsOf(it).filter(k=>FREE.includes(k));if(!cs.length)return;const ph=state.f2&&dateOf(it)>=state.f2?2:1;const o={};
+    cs.forEach(k=>{const key=k+ph;n[key]=(n[key]||0)+1;o[k]=[ph,n[key]]});m.set(it,o)});return m}
+const cumTxt=v=>v?`<span class="cum" title="자유학기 ${state.f2?v[0]+'기 ':''}${v[1]}번째 시간">${state.f2?v[0]+'기 ':'누적 '}${v[1]}</span>`:'';
+const f2Row=(cols)=>`<tr class="f2"><td colspan="${cols}">▶ 자유학기 2기 시작 (${md(state.f2)})</td></tr>`;
+const phaseTxt=(list,k,dateOf)=>state.f2?` <span style="color:var(--sub)">(1기 ${list.filter(r=>dateOf(r)<state.f2).length} · 2기 ${list.filter(r=>dateOf(r)>=state.f2).length})</span>`:'';
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 
@@ -323,7 +334,8 @@ function withFree(){
 function drawAll(){
   const depts=[...new Set(CH.map(r=>r[1]).filter(Boolean))].sort();
   const ds=$('ch_dept'); if(ds.options.length===1) depts.forEach(d=>ds.add(new Option(d,d)));
-  const base=withFree().filter(r=>(!state.s||r[0]===state.s)&&(!state.dept||r[1].split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r[1]===state.dept));
+  const full=withFree(); const cum=freeCum(full,r=>CODE[(r[6]||'').trim()]||[],r=>r[3]);
+  const base=full.filter(r=>(!state.s||r[0]===state.s)&&(!state.dept||r[1].split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r[1]===state.dept));
   const cats=r=>[0,1,2].map(i=>{const code=(r[6+i]||'').trim();return CODE[code]||[]});
   const cnt={}; CATS.forEach(([k])=>cnt[k]=[0,0,0]); base.forEach(r=>cats(r).forEach((cs,i)=>cs.forEach(k=>cnt[k][i]++)));
   $('ch_chk').innerHTML='';
@@ -333,23 +345,24 @@ function drawAll(){
     lb.querySelector('input').onchange=e=>{e.target.checked?on.add(k):on.delete(k);draw()};$('ch_chk').appendChild(lb)});
   const rs=base.filter(r=>cats(r).some(cs=>cs.some(k=>on.has(k))));
   const sel=vis.filter(([k])=>on.has(k));
-  $('ch_sum').innerHTML=`<div class="pill">보이는 줄 <b>${rs.length}</b></div>`+sel.map(([k,l,col])=>`<div class="pill" style="border-color:${col}"><span style="color:${col}">●</span> ${l} <span style="color:var(--sub)">1학년</span> <b>${cnt[k][0]}</b> · <span style="color:var(--sub)">2학년</span> <b>${cnt[k][1]}</b> · <span style="color:var(--sub)">3학년</span> <b>${cnt[k][2]}</b></div>`).join('');
-  const cell=code=>{code=(code||'').trim();if(!code)return '';const cs=CODE[code];if(!cs)return `<span style="color:var(--sub)">${code}</span>`;
-    return cs.map(k=>`<span class="tag" style="--c:${CC[k]}${on.has(k)?'':';opacity:.45'}">${cs.length>1?(SHORT[k]||CL[k]):(CODELBL[code]||SHORT[k]||CL[k])}</span>`).join(' ')};
+  $('ch_sum').innerHTML=`<div class="pill">보이는 줄 <b>${rs.length}</b></div>`+sel.map(([k,l,col])=>`<div class="pill" style="border-color:${col}"><span style="color:${col}">●</span> ${l} <span style="color:var(--sub)">1학년</span> <b>${cnt[k][0]}</b>${FREE.includes(k)?phaseTxt(rs.filter(r=>(CODE[(r[6]||'').trim()]||[]).includes(k)),k,r=>r[3]):''} · <span style="color:var(--sub)">2학년</span> <b>${cnt[k][1]}</b> · <span style="color:var(--sub)">3학년</span> <b>${cnt[k][2]}</b></div>`).join('');
+  const cell=(code,cv)=>{code=(code||'').trim();if(!code)return '';const cs=CODE[code];if(!cs)return `<span style="color:var(--sub)">${code}</span>`;
+    return cs.map(k=>`<span class="tag" style="--c:${CC[k]}${on.has(k)?'':';opacity:.45'}">${cs.length>1?(SHORT[k]||CL[k]):(CODELBL[code]||SHORT[k]||CL[k])}</span>${cumTxt(cv&&cv[k])}`).join(' ')};
   let h='<tr><th>날짜</th><th>교시</th><th>창체활동</th><th>주관부서</th><th>1학년</th><th>2학년</th><th>3학년</th><th>임장</th></tr>'; let mon='';
-  const shown=[];
+  const shown=[]; let f2done=!state.f2||!FREE.some(k=>on.has(k));
   rs.forEach(r=>{const m=r[3].slice(4,6); if(m!==mon){mon=m;h+=`<tr class="month"><td colspan="8">${+m}월</td></tr>`}
+    if(!f2done&&r[3]>=state.f2){f2done=true;h+=f2Row(8)}
     const dt=new Date(+r[3].slice(0,4),+r[3].slice(4,6)-1,+r[3].slice(6)); shown.push({what:r[2]});
     h+=`<tr><td class="c">${md(r[3])} (${WD[dt.getDay()]})</td><td class="c">${r[5]}</td><td class="act" data-i="${shown.length-1}" title="누르면 복사">${r[2]}</td><td class="c">${r[1]}</td>`+
-      [6,7,8].map(i=>`<td class="c">${cell(r[i])}</td>`).join('')+`<td class="c">${r[9]}</td></tr>`});
+      [6,7,8].map(i=>`<td class="c">${cell(r[i],i===6?cum.get(r):null)}</td>`).join('')+`<td class="c">${r[9]}</td></tr>`});
   if(!rs.length) h+='<tr><td colspan="8" class="c" style="color:var(--sub)">고른 구분에 해당하는 활동이 없습니다</td></tr>';
   $('ch_t').innerHTML=h; SHOWN=shown;
   $('ch_foot').innerHTML='창체 계획표(스프레드시트 「창체」) 전체 학년 목록입니다. 1학년 자유학기 정규 시간 중 학년이 함께 하는 시간(절반 이상의 반)은 계획표에 없어 나이스 시간표에서 더했습니다(주관부서 빈칸). '+(Object.keys(FREEODD).length?'반마다 시간이 다른 '+Object.entries(FREEODD).map(([t,v])=>(t==='자주'?'주제선택':'진로탐색')+` 반 평균 ${Math.round(v*10)/10}시간`).join(', ')+'은 학년·반을 고르면 보입니다. ':'')+'학교스포츠클럽(정규 시간)은 반마다 나이스 시간표에만 있어 여기에는 나오지 않습니다(학년·반을 고르면 보입니다). 창체활동 이름을 누르면 복사됩니다.';
 }
 function draw(){
-  $('ch_cbox').style.display=state.g==='all'?'none':'';
+  $('ch_cbox').style.display=state.g==='all'?'none':''; $('ch_f2box').style.display=state.g==='all'||state.g==='1'?'':'none';
   if(state.g==='all') return drawAll();
-  const g=state.g,c=+state.c; const all=rowsFor(g,c).filter(r=>!state.s||r.sem===state.s);
+  const g=state.g,c=+state.c; const fullc=rowsFor(g,c); const cum=freeCum(fullc,r=>r.cats,r=>r.d); const all=fullc.filter(r=>!state.s||r.sem===state.s);
   const depts=[...new Set(CH.map(r=>r[1]).filter(Boolean))].sort();
   const ds=$('ch_dept'); if(ds.options.length===1) depts.forEach(d=>ds.add(new Option(d,d)));
   const cnt={}; CATS.forEach(([k])=>cnt[k]=0); all.forEach(r=>r.cats.forEach(k=>cnt[k]++));
@@ -360,14 +373,16 @@ function draw(){
   const rs=all.filter(r=>r.cats.some(k=>on.has(k))&&(!state.dept||r.dept.split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r.dept===state.dept));
   // 요약
   const sel=CATS.filter(([k])=>on.has(k)&&!(g!=='1'&&FREE.includes(k)));
-  $('ch_sum').innerHTML=`<div class="pill">보이는 칸 <b>${rs.length}</b>시간</div>`+sel.map(([k,l,col])=>`<div class="pill" style="border-color:${col}"><span style="color:${col}">●</span> ${l} <b>${rs.filter(r=>r.cats.includes(k)).length}</b></div>`).join('')+
+  $('ch_sum').innerHTML=`<div class="pill">보이는 칸 <b>${rs.length}</b>시간</div>`+sel.map(([k,l,col])=>`<div class="pill" style="border-color:${col}"><span style="color:${col}">●</span> ${l} <b>${rs.filter(r=>r.cats.includes(k)).length}</b>${FREE.includes(k)?phaseTxt(rs.filter(r=>r.cats.includes(k)),k,r=>r.d):''}</div>`).join('')+
     `<div class="pill" style="color:var(--sub)">진로(봉사)는 진로·봉사 양쪽에 셉니다</div>`;
   // 표
   let h='<tr><th>날짜</th><th>교시</th><th>구분</th><th>창체활동</th><th>주관부서</th><th>임장</th><th>나이스 시간표</th></tr>'; let mon='';
+  let f2done=g!=='1'||!state.f2||!FREE.some(k=>on.has(k));
   rs.forEach((r,i)=>{const m=r.d.slice(4,6); if(m!==mon){mon=m;h+=`<tr class="month"><td colspan="7">${+m}월</td></tr>`}
+    if(!f2done&&r.d>=state.f2){f2done=true;h+=f2Row(7)}
     const dt=new Date(+r.d.slice(0,4),+r.d.slice(4,6)-1,+r.d.slice(6));
     h+=`<tr class="${r.warn&&r.warn!=='계획표에 없음'?'warn':''}"><td class="c">${md(r.d)} (${WD[dt.getDay()]})</td><td class="c">${r.p}</td>`+
-      `<td class="c">${r.cats.map(k=>`<span class="tag" style="--c:${CC[k]}">${r.cats.length>1?(SHORT[k]||CL[k]):r.label}</span>`).join(' ')}</td>`+
+      `<td class="c">${r.cats.map(k=>`<span class="tag" style="--c:${CC[k]}">${r.cats.length>1?(SHORT[k]||CL[k]):r.label}</span>${cumTxt((cum.get(r)||{})[k])}`).join(' ')}</td>`+
       `<td class="act" data-i="${i}" title="누르면 복사">${r.what}</td><td class="c">${r.dept}</td><td class="c">${r.who}</td><td class="neis ${r.warn&&r.warn!=='계획표에 없음'?'bad':''}">${r.neis||''}${r.warn?` · ${r.warn}`:''}</td></tr>`});
   if(!rs.length) h+='<tr><td colspan="7" class="c" style="color:var(--sub)">고른 구분에 해당하는 활동이 없습니다</td></tr>';
   $('ch_t').innerHTML=h; SHOWN=rs;
@@ -378,13 +393,16 @@ function draw(){
 function initSel(){
   const gs=$('ch_g'),cs=$('ch_c');gs.add(new Option('전체','all'));['1','2','3'].forEach(g=>gs.add(new Option(g+'학년',g)));
   const fill=()=>{cs.innerHTML='';if(state.g==='all')return;Object.keys(TT).filter(k=>k.split('-')[0]===state.g).map(k=>+k.split('-')[1]).sort((a,b)=>a-b).forEach(c=>cs.add(new Option(c+'반',c)));cs.value=state.c};
-  const q=new URLSearchParams(location.search); if(q.get('g'))state.g=q.get('g'); if(q.get('c'))state.c=q.get('c');
+  const q=new URLSearchParams(location.search); if(q.get('g'))state.g=q.get('g'); if(q.get('c'))state.c=q.get('c'); if(/^\d{8}$/.test(q.get('f2')||''))state.f2=q.get('f2');
+  const f2=$('ch_f2'); f2.value=state.f2?`${state.f2.slice(0,4)}-${state.f2.slice(4,6)}-${state.f2.slice(6)}`:'';
+  const setF2=v=>{state.f2=v;v?localStorage.setItem('gw_free2',v):localStorage.removeItem('gw_free2');sync()};
+  f2.onchange=()=>setF2(f2.value.replaceAll('-','')); $('ch_f2x').onclick=()=>{f2.value='';setF2('')};
   gs.value=state.g; fill();
   gs.onchange=()=>{state.g=gs.value;state.c='1';fill();if(state.g!=='1'&&state.g!=='all')FREE.forEach(k=>on.delete(k));sync()};
   cs.onchange=()=>{state.c=cs.value;sync()}; $('ch_s').onchange=e=>{state.s=e.target.value;draw()}; $('ch_dept').onchange=e=>{state.dept=e.target.value;draw()};
   $('ch_all').onclick=()=>{CATS.forEach(([k])=>on.add(k));draw()}; $('ch_none').onclick=()=>{on.clear();draw()};
 }
-function sync(){history.replaceState(null,'',state.g==='all'?'./':`?g=${state.g}&c=${state.c}`);draw()}
+function sync(){const q=new URLSearchParams();if(state.g!=='all'){q.set('g',state.g);q.set('c',state.c)}if(state.f2)q.set('f2',state.f2);const t=q.toString();history.replaceState(null,'',t?'?'+t:'./');draw()}
 let liveMsg='계획표 '+M.made+' 기준';
 function meta(){$('ch_meta').innerHTML=`창체 ${liveMsg} · 나이스 시간표 ${md(M.first)}~${md(M.last)}`}
 initSel(); meta(); draw();
