@@ -44,7 +44,7 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
 .sw{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px;border:1px solid #bfbfbf}
 .notes{font-size:13px;color:#374151}
 .notes li{margin:2px 0}
-.mat th.subj{writing-mode:horizontal-tb;max-width:90px;white-space:normal;font-size:12px;vertical-align:bottom}
+.mat th.subj{writing-mode:horizontal-tb;min-width:44px;max-width:90px;white-space:normal;word-break:keep-all;font-size:12px;vertical-align:bottom}
 @media print{header,section{border:0}.bar{display:none}}
 .tabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line)}
 .tabs a{padding:9px 16px;text-decoration:none;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
@@ -126,7 +126,8 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
       <li>실제 시수: 나이스 교육정보 개방 포털 「중학교 시간표」(학급별 날짜·교시·과목). 편성 시수: 1학년=2026, 2학년=2025, 3학년=2024 입학생 편성표(자유학기 조정 뒤).</li>
       <li>1학기는 끝난 학기라 확정값입니다. 2학기는 <b id="lastd"></b>까지 입력된 시간표에, <span id="projd"></span> <b>예상</b>입니다(종업식 1/7).</li>
       <li>휴업·공휴일 칸(토요휴업일, 추석, 개교기념일, 효체험학습, 수능일 등)은 뺐고, [보강] 수업은 그 교과에 넣었습니다.</li>
-      <li>창체 이름 통합: (창)동아리활동·동아리활동 → 동아리활동(스포츠클럽 포함) = 편성의 창체동아리+스포츠클럽, 자율활동 → 자율·자치활동, 3학년 봉사활동 → 편성의 (예비).</li>
+      <li>나이스 동아리활동 칸은 셋으로 나눕니다: 창체 계획표에 '스'로 적힌 행사 → <b>스포츠클럽(정규 시간 외)</b>(편성의 스포츠클럽-창체활용), 계획표에 없는 주간 동아리 칸 → <b>학교스포츠클럽(정규 시간)</b>(편성의 스포츠클럽-교과감축), 나머지 → <b>동아리활동</b>(편성의 창체동아리).</li>
+      <li>창체 이름 통합: 자율활동 → 자율·자치활동, 3학년 봉사활동 → 편성의 (예비).</li>
       <li>동아리는 학기 사이에 시수를 옮겨 운영해 학기별로는 차이가 크지만 연간으로는 거의 맞습니다.</li>
     </ul>
   </section>

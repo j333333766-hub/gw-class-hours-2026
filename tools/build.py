@@ -8,7 +8,9 @@ TERM = {'1': ('1-1', '1-2'), '2': ('2-1', '2-2'), '3': ('3-1', '3-2')}
 # 학년말까지 수업일(종업식 1/7). 시간표가 아직 없는 날은 같은 요일 TEMPLATE 날짜 시간표로 채워 '예상'에 더함
 REMAIN = ['20261228', '20261229', '20261230', '20261231', '20270104', '20270105', '20270106', '20270107']
 TEMPLATE = {0: '20261207', 1: '20261208', 2: '20261209', 3: '20261210', 4: '20261211'}
-CLUB = '동아리활동(스포츠클럽 포함)'
+CLUB = '동아리활동'
+SPR = '학교스포츠클럽(정규 시간)'   # 편성 스포츠클럽-교과감축: 계획표에 없는 나이스 주간 동아리 칸
+SPX = '스포츠클럽(정규 시간 외)'    # 편성 스포츠클럽-창체활용: 계획표에 '스'로 적힌 행사
 NAME = {'진로와 직업': '진로와직업', '문제 해결과 프로그래밍': '문제해결과 프로그래밍', '기술·가정': '기술･가정',
         '자율활동': '자율·자치활동', '동아리활동': CLUB, '봉사활동': '(예비)',
         '(자)주제선택활동': '자유학기-주제선택', '(자)진로탐색활동': '자유학기-진로탐색',
@@ -28,8 +30,9 @@ def plan_for(g):
         for k in ('주제선택', '예술체육', '동아리', '진로탐색'):
             if fr[k]: add('자유학기-' + k, fr[k], 0, '자유학기')
     for r in d['ca']:
-        lab = CLUB if r['label'] in ('창체동아리활동', '스포츠클럽-창체활용', '스포츠클럽-교과감축') else r['label']
+        lab = {'창체동아리활동': CLUB, '스포츠클럽-교과감축': SPR, '스포츠클럽-창체활용': SPX, '스포츠클럽-창체순증': SPX}.get(r['label'], r['label'])
         add(lab, r['hours'].get(s1), r['hours'].get(s2), '창체')
+    if SPR in order and SPX in order: order.remove(SPR); order.insert(order.index(SPX), SPR)
     order = [n for n in order if sum(plan[n]) > 0]
     return order, plan, kind
 
@@ -40,6 +43,19 @@ def norm(n):
     return NAME.get(n, n), bo
 
 rows = list(csv.DictReader(open(D('data', 'raw.csv'), encoding='utf-8-sig')))
+# 창체 계획표 코드: (학년, 날짜, 교시) -> 동/스/자...
+PCODE = {}
+if os.path.exists(D('data', 'chang.csv')):
+    for r in list(csv.reader(open(D('data', 'chang.csv'), encoding='utf-8')))[2:]:
+        r = (r + [''] * 12)[:12]
+        if not (r[4] and r[6].strip().isdigit()): continue
+        for gi, g in enumerate('123'):
+            code = r[7 + gi].strip()
+            if code and code != '교과': PCODE[(g, r[4].replace('-', ''), int(r[6]))] = code
+def club(g, ymd, p):
+    code = PCODE.get((g, ymd, p))
+    if code is None or code == '스(기본)': return SPR
+    return SPX if code.startswith('스') else CLUB
 plans = {g: plan_for(g) for g in '123'}
 first, last = min(r['ALL_TI_YMD'] for r in rows), max(r['ALL_TI_YMD'] for r in rows)
 loaded = max(r['LOAD_DTM'] for r in rows)
@@ -52,6 +68,7 @@ for r in rows:
     g, c, ymd = r['GRADE'], int(r['CLASS_NM']), r['ALL_TI_YMD']
     have[(g, c)].add(ymd)
     n, bo = norm(r['ITRT_CNTNT'])
+    if n == CLUB: n = club(g, ymd, int(r['PERIO']))
     if n not in plans[g][1]: excl[r['ITRT_CNTNT']] += 1; continue
     act[(g, c, n)][0 if r['SEM'] == '1' else 1] += 1
     if bo: bog[(g, c, n)] += 1
