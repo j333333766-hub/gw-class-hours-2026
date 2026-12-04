@@ -25,6 +25,8 @@ main{max-width:1280px;margin:0 auto;padding:10px 20px 40px}
 .seg button{border:0;background:#fff;padding:7px 14px;font:inherit;cursor:pointer;color:var(--ink);border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--accent);color:#fff}
+.subtabs{margin-right:10px}.subtabs button{font-weight:600}
+.subtabs button.on{background:#1f2937}
 .lbl{font-size:13px;color:var(--sub);margin-right:6px}
 section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
 h2{font-size:16px;margin:0 0 10px}
@@ -108,22 +110,24 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
 <main>
   <div id="tab-hours">
   <div class="bar">
-    <div><span class="lbl">학년</span><span class="seg" id="gseg"></span></div>
-    <div><span class="lbl">기간</span><span class="seg" id="pseg"></span></div>
+    <div class="seg subtabs" id="hsub"><button data-s="mat" class="on">학급별 시수</button><button data-s="sum">과목별 요약</button><button data-s="range">기간별 합계</button><button data-s="notes">읽는 법</button></div>
+    <div class="gp"><span class="lbl">학년</span><span class="seg" id="gseg"></span></div>
+    <div class="gp"><span class="lbl">기간</span><span class="seg" id="pseg"></span></div>
   </div>
 
-  <section>
+  <section data-sub="sum" hidden>
     <h2 id="sumTitle"></h2>
     <div class="wrap"><table id="sum"></table></div>
     <div class="legend"><span><span class="sw" style="background:var(--plan)"></span>편성 시수</span><span><span class="sw" style="background:var(--low)"></span>편성보다 모자람</span><span><span class="sw" style="background:var(--high)"></span>편성보다 많음</span><span>요약표는 평균 차이 ±0.5 초과, 학급표는 ±2시간 초과에 색</span></div>
   </section>
 
-  <section>
+  <section data-sub="mat">
     <h2 id="matTitle"></h2>
     <div class="wrap"><table id="mat" class="mat"></table></div>
+    <div class="legend"><span><span class="sw" style="background:var(--plan)"></span>편성 시수</span><span><span class="sw" style="background:var(--low)"></span>편성보다 2시간 넘게 모자람</span><span><span class="sw" style="background:var(--high)"></span>편성보다 2시간 넘게 많음</span><span>숫자에 마우스를 올리면 보강 시간이 보입니다</span></div>
   </section>
 
-  <section id="range">
+  <section id="range" data-sub="range" hidden>
     <h2>기간별 교과 합계</h2>
     <div class="bar" style="margin-top:0">
       <div><span class="lbl">시작</span><input type="date" id="rFrom"></div>
@@ -137,7 +141,7 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
     <div class="legend">나이스에 입력된 시간표만 셉니다(예상치 없음). 휴업·공휴일 칸은 빼고 [보강]은 넣습니다.</div>
   </section>
 
-  <section class="notes">
+  <section class="notes" data-sub="notes" hidden>
     <h2>읽는 법</h2>
     <ul>
       <li>실제 시수: 나이스 교육정보 개방 포털 「중학교 시간표」(학급별 날짜·교시·과목). 편성 시수: 1학년=2026, 2학년=2025, 3학년=2024 입학생 편성표(자유학기 조정 뒤).</li>
@@ -480,6 +484,13 @@ fetch(LIVE+'&t='+Date.now()).then(r=>r.json()).then(j=>{
   draw()}).catch(()=>{if(SCHOOLF2===null){const st=$('ch_f2st');st.className='f2st none';st.textContent='학교 설정을 못 불러옴'}});
 
 })();
+</script>
+<script>
+// 교과 시수 탭의 하위 탭(학급별 시수가 기본). 학년·기간 고르기는 학급별 시수·과목별 요약에서만 보임
+(()=>{const bs=[...document.querySelectorAll('#hsub button')];
+  const show=k=>{bs.forEach(b=>b.className=b.dataset.s===k?'on':'');document.querySelectorAll('#tab-hours [data-sub]').forEach(x=>x.hidden=x.dataset.sub!==k);
+    document.querySelectorAll('#tab-hours .gp').forEach(x=>x.style.display=k==='mat'||k==='sum'?'':'none')};
+  bs.forEach(b=>b.onclick=()=>show(b.dataset.s)); show('mat')})();
 </script>
 <script>
 function showTab(){const c=location.hash!=='#hours';document.getElementById('tab-hours').hidden=c;document.getElementById('tab-chang').hidden=!c;
