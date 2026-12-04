@@ -80,6 +80,7 @@ tbody tr:hover>td{box-shadow:inset 0 0 0 999px rgba(33,115,70,.07)}
 .mbox table{width:auto;min-width:100%}
 .mbox tr.subr td{color:#0f766e;font-size:12px;background:#f0fdfa}
 .mbox .note{font-size:12px;color:var(--sub);margin:8px 0 0}
+#tab-chang .plan{font-size:11px;color:#9ca3af;margin-top:1px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#262626;color:#fff;padding:8px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:9}
 #toast.on{opacity:1}
 #tab-chang tr.warn td{background:var(--warn)}
@@ -309,20 +310,29 @@ const f2Row=(cols)=>`<tr class="f2"><td colspan="${cols}">▶ 자유학기 2기 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 
+// 나이스 과목 분류별로 계획표 구분이 '같다'고 볼 범위
+const NEISOK={'자율':['자율'],'진로':['진로','봉사'],'봉사':['봉사'],'동아리':['동아리','스포츠','스포츠정규'],'neis-자유학기':['주제선택','진로탐색']};
 function rowsFor(g,c){
   const tt=TT[`${g}-${c}`]||{}; const out=new Map(); const gi=6+(+g-1);
   CH.forEach(r=>{const code=(r[gi]||'').trim(); if(!code||code==='교과')return;
     const nm=tt[r[3]]?tt[r[3]][r[5]-1]:undefined; const neis=nm&&nm!=='.'?NAMES[nm.charCodeAt(0)-256]:'';
-    const cats=CODE[code]||[]; const nc=neis?neisCat(neis):null;
-    const warn=!neis?'나이스 칸 없음':(nc===null?'나이스는 '+neis:'');
-    out.set(r[3]+'-'+r[5],{d:r[3],p:r[5],sem:r[0],dept:r[1],what:r[2],who:r[9],code,cats,label:CODELBL[code]||SHORT[cats[0]]||CL[cats[0]]||code,neis,warn})});
+    const pcats=CODE[code]||[]; const nc=neis?neisCat(neis):null;
+    // 시수는 나이스 기준: 나이스 과목과 계획표 구분이 맞으면 계획표의 세부 구분(스·진(봉) 등)을 쓰고, 다르면 나이스 과목대로 셈
+    const ok=NEISOK[nc]||[]; let cats, warn='';
+    if(!neis&&r[3]>M.last){cats=pcats;warn='나이스 미입력(계획표대로 예정)'}
+    else if(!neis){cats=[];warn='나이스 칸 없음(0시간)'}
+    else if(nc===null){cats=[];warn='나이스는 '+neis+'(0시간)'}
+    else if(pcats.length&&pcats.every(k=>ok.includes(k))){cats=pcats}
+    else {cats=[nc==='neis-자유학기'?(neis.includes('진로탐색')?'진로탐색':'주제선택'):nc==='동아리'?(pcats.includes('스포츠')?'스포츠':'동아리'):nc];warn='나이스는 '+neis}
+    const label=cats===pcats?(CODELBL[code]||SHORT[cats[0]]||CL[cats[0]]||code):(SHORT[cats[0]]||CL[cats[0]]||'');
+    out.set(r[3]+'-'+r[5],{d:r[3],p:r[5],sem:r[0],dept:r[1],what:r[2],who:r[9],code,cats,pcats,plabel:CODELBL[code]||SHORT[pcats[0]]||CL[pcats[0]]||code,label,neis,warn})});
   Object.entries(tt).forEach(([d,s])=>{[...s].forEach((ch,i)=>{if(ch==='.')return;const n=NAMES[ch.charCodeAt(0)-256];let c=neisCat(n);if(!c)return;const k=d+'-'+(i+1);if(out.has(k))return;
     let cats,label,what;
     if(c==='neis-자유학기'){cats=[n.includes('진로탐색')?'진로탐색':'주제선택'];label=SHORT[cats[0]];what=n.replace('(자)','')+' (자유학기 정규 시간)'}
     else if(c==='동아리'){cats=['스포츠정규'];label=SHORT['스포츠정규'];what='학교스포츠클럽 (정규 시간)'}
     else {cats=[c];label=CL[c];what='(창체 계획표에 없음)'}
     const sem=d<'20260801'?'1학기':'2학기';
-    out.set(k,{d,p:i+1,sem,dept:'',what,who:'',code:'',cats,label,neis:n,warn:c==='동아리'||c==='neis-자유학기'?'':'계획표에 없음'})})});
+    out.set(k,{d,p:i+1,sem,dept:'',what,who:'',code:'',cats,pcats:cats,label,neis:n,warn:c==='동아리'||c==='neis-자유학기'?'':'계획표에 없음'})})});
   return [...out.values()].sort((a,b)=>a.d.localeCompare(b.d)||a.p-b.p);
 }
 
@@ -385,27 +395,27 @@ function draw(){
   CATS.forEach(([k,l,col])=>{if(g!=='1'&&FREE.includes(k))return;const lb=document.createElement('label');lb.style.setProperty('--c',col);if(on.has(k))lb.className='on';
     lb.innerHTML=`<input type="checkbox" ${on.has(k)?'checked':''}> ${l} <span class="n">${cnt[k]}</span>`;
     lb.querySelector('input').onchange=e=>{e.target.checked?on.add(k):on.delete(k);draw()};$('ch_chk').appendChild(lb)});
-  const rs=all.filter(r=>r.cats.some(k=>on.has(k))&&(!state.dept||r.dept.split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r.dept===state.dept));
+  const rs=all.filter(r=>(r.cats.some(k=>on.has(k))||r.pcats.some(k=>on.has(k)))&&(!state.dept||r.dept.split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r.dept===state.dept));
   // 요약
   const sel=CATS.filter(([k])=>on.has(k)&&!(g!=='1'&&FREE.includes(k)));
   let t=`<div class="wrap"><table><tr><th>구분</th><th>${g}-${c} 시간</th></tr>`;
   sel.forEach(([k,l,col])=>{const L=rs.filter(r=>r.cats.includes(k));t+=`<tr><td class="t"><span style="color:${col}">●</span> ${l}</td><td>${L.length}</td></tr>`;
     if(FREE.includes(k)&&state.f2){const x=L.filter(r=>r.d<state.f2).length;t+=`<tr class="subr"><td class="t">　└ 1기</td><td>${x}</td></tr><tr class="subr"><td class="t">　└ 2기 (${md(state.f2)}~)</td><td>${L.length-x}</td></tr>`}});
   t+=`<tr class="sum"><td class="t">보이는 칸 계</td><td>${rs.length}</td></tr></table></div>`;
-  $('ch_mtitle').textContent=`${g}-${c} 창체별 시수`; $('ch_sum').innerHTML=`<p class="mh">${state.s||'전체 학기'}${state.dept?' · '+state.dept:''} · 계획표 + 나이스 시간표</p>`+t+`<p class="note">진로(봉사)는 진로·봉사 양쪽에 세어 합계와 다를 수 있습니다.</p>`;
+  $('ch_mtitle').textContent=`${g}-${c} 창체별 시수`; $('ch_sum').innerHTML=`<p class="mh">${state.s||'전체 학기'}${state.dept?' · '+state.dept:''} · <b>나이스 시간표 기준</b></p>`+t+`<p class="note">나이스 시간표에 실제로 들어간 과목으로 셉니다. 계획표와 구분이 다른 칸은 나이스대로, 나이스에 창체가 아닌 칸은 0시간으로 셉니다. 진로(봉사)는 진로·봉사 양쪽에 세어 합계와 다를 수 있습니다.</p>`;
   // 표
   let h='<tr><th>날짜</th><th>교시</th><th>구분</th><th>창체활동</th><th>주관부서</th><th>임장</th><th>나이스 시간표</th></tr>'; let mon='';
   let f2done=g!=='1'||!state.f2||!FREE.some(k=>on.has(k));
   rs.forEach((r,i)=>{const m=r.d.slice(4,6); if(m!==mon){mon=m;h+=`<tr class="month"><td colspan="7">${+m}월</td></tr>`}
     if(!f2done&&r.d>=state.f2){f2done=true;h+=f2Row(7)}
     const dt=new Date(+r.d.slice(0,4),+r.d.slice(4,6)-1,+r.d.slice(6));
-    h+=`<tr class="${r.warn&&r.warn!=='계획표에 없음'?'warn':''}"><td class="c">${md(r.d)} (${WD[dt.getDay()]})</td><td class="c">${r.p}</td>`+
-      `<td class="c">${r.cats.map(k=>`<span class="tag" style="--c:${CC[k]}">${r.cats.length>1?(SHORT[k]||CL[k]):r.label}</span>${cumTxt((cum.get(r)||{})[k])}`).join(' ')}</td>`+
-      `<td class="act" data-i="${i}" title="누르면 복사">${r.what}</td><td class="c">${r.dept}</td><td class="c">${r.who}</td><td class="neis ${r.warn&&r.warn!=='계획표에 없음'?'bad':''}">${r.neis||''}${r.warn?` · ${r.warn}`:''}</td></tr>`});
+    h+=`<tr class="${r.warn&&r.warn!=='계획표에 없음'&&!r.warn.startsWith('나이스 미입력')?'warn':''}"><td class="c">${md(r.d)} (${WD[dt.getDay()]})</td><td class="c">${r.p}</td>`+
+      `<td class="c">${r.cats.map(k=>`<span class="tag" style="--c:${CC[k]}">${r.cats.length>1?(SHORT[k]||CL[k]):r.label}</span>${cumTxt((cum.get(r)||{})[k])}`).join(' ')}${r.cats!==r.pcats&&r.pcats.length?`<div class="plan">계획: ${r.plabel}</div>`:''}</td>`+
+      `<td class="act" data-i="${i}" title="누르면 복사">${r.what}</td><td class="c">${r.dept}</td><td class="c">${r.who}</td><td class="neis ${r.warn&&r.warn!=='계획표에 없음'&&!r.warn.startsWith('나이스 미입력')?'bad':''}">${r.neis||''}${r.warn?` · ${r.warn}`:''}</td></tr>`});
   if(!rs.length) h+='<tr><td colspan="7" class="c" style="color:var(--sub)">고른 구분에 해당하는 활동이 없습니다</td></tr>';
   $('ch_t').innerHTML=h; SHOWN=rs;
   const p=CPLAN[g]||{};
-  $('ch_foot').innerHTML=`창체 계획표(스프레드시트 「창체」)와 ${g}-${c} 나이스 시간표를 날짜·교시로 맞춘 목록입니다. 주황 칸은 계획표와 나이스 시간표가 다른 곳입니다. `+
+  $('ch_foot').innerHTML=`창체 계획표(스프레드시트 「창체」)와 ${g}-${c} 나이스 시간표를 날짜·교시로 맞춘 목록입니다. <b>구분과 시수는 나이스 시간표 기준</b>이고, 활동명·주관부서·임장은 계획표에서 가져옵니다. 주황 칸은 계획표와 나이스가 다른 곳으로, 나이스대로 셉니다(계획표 구분은 흐리게 표시). `+
     `계획표에 없는 나이스 주간 동아리 칸은 학교스포츠클럽(정규 시간)으로, 계획표에 '스'로 적힌 행사는 스포츠클럽(정규 시간 외)으로 나눕니다. 창체활동 이름을 누르면 복사됩니다.`;
 }
 function initSel(){
