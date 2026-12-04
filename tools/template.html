@@ -8,7 +8,10 @@
 :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--plan:#fff7d6;--low:#fbd5c5;--high:#cfe3f6;--accent:#1d4ed8;--bg:#f8fafc}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
-header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px 12px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px 12px;position:relative}
+.sync{position:absolute;right:20px;top:18px;background:var(--accent);color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-size:14px}
+.sync:hover{opacity:.9}
+@media (max-width:700px){.sync{position:static;display:inline-block;margin-top:8px}}
 h1{font-size:20px;margin:0 0 4px}
 .meta{color:var(--sub);font-size:13px}
 main{max-width:1280px;margin:0 auto;padding:16px 20px 40px}
@@ -41,6 +44,7 @@ td.low{background:var(--low)} td.high{background:var(--high)}
 <header>
   <h1>구월중학교 2026학년도 학급별·교과별 시수 — 편성표 비교</h1>
   <div class="meta" id="meta"></div>
+  <a class="sync" href="https://github.com/j333333766-hub/gw-class-hours-2026/actions/workflows/update.yml" target="_blank" rel="noopener" title="GitHub에서 [Run workflow] → [Run workflow]를 누르면 2~3분 뒤 이 페이지가 최신 시간표로 바뀝니다(저장소 주인 계정으로 로그인 필요)">⟳ 지금 동기화</a>
 </header>
 <main>
   <div class="bar">
