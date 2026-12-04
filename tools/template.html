@@ -400,7 +400,7 @@ function drawAll(){
   rs.forEach(r=>{const m=r[3].slice(4,6); if(m!==mon){mon=m;h+=`<tr class="month"><td colspan="8">${+m}월</td></tr>`}
     if(!f2done&&r[3]>=state.f2){f2done=true;h+=f2Row(8)}
     const dt=new Date(+r[3].slice(0,4),+r[3].slice(4,6)-1,+r[3].slice(6)); shown.push({what:r[2]});
-    h+=`<tr><td class="c">${md(r[3])} (${WD[dt.getDay()]})</td><td class="c">${r[5]}</td><td class="act" data-i="${shown.length-1}" title="누르면 복사">${r[2]}</td><td class="c">${r[1]}</td>`+
+    h+=`<tr><td class="c">${md(r[3])} (${WD[dt.getDay()]})</td><td class="c">${r[5]}교시</td><td class="act" data-i="${shown.length-1}" title="누르면 복사">${r[2]}</td><td class="c">${r[1]}</td>`+
       [6,7,8].map(i=>`<td class="c">${cell(r[i],i===6?cum.get(r):null)}</td>`).join('')+`<td class="c">${r[9]}</td></tr>`});
   if(!rs.length) h+='<tr><td colspan="8" class="c" style="color:var(--sub)">고른 구분에 해당하는 활동이 없습니다</td></tr>';
   $('ch_t').innerHTML=h; SHOWN=shown;
@@ -431,7 +431,7 @@ function draw(){
   rs.forEach((r,i)=>{const m=r.d.slice(4,6); if(m!==mon){mon=m;h+=`<tr class="month"><td colspan="7">${+m}월</td></tr>`}
     if(!f2done&&r.d>=state.f2){f2done=true;h+=f2Row(7)}
     const dt=new Date(+r.d.slice(0,4),+r.d.slice(4,6)-1,+r.d.slice(6));
-    h+=`<tr class="${r.warn&&r.warn!=='계획표에 없음'&&!r.warn.startsWith('나이스 미입력')?'warn':''}"><td class="c">${md(r.d)} (${WD[dt.getDay()]})</td><td class="c">${r.p}</td>`+
+    h+=`<tr class="${r.warn&&r.warn!=='계획표에 없음'&&!r.warn.startsWith('나이스 미입력')?'warn':''}"><td class="c">${md(r.d)} (${WD[dt.getDay()]})</td><td class="c">${r.p}교시</td>`+
       `<td class="c">${r.cats.map(k=>`<span class="tag" style="--c:${CC[k]}">${r.cats.length>1?(SHORT[k]||CL[k]):r.label}</span>${cumTxt((cum.get(r)||{})[k])}`).join(' ')}${r.cats!==r.pcats&&r.pcats.length?`<div class="plan">계획: ${r.plabel}</div>`:''}</td>`+
       `<td class="act" data-i="${i}" title="누르면 복사">${r.what}</td><td class="c">${r.dept}</td><td class="c">${r.who}</td><td class="neis ${r.warn&&r.warn!=='계획표에 없음'&&!r.warn.startsWith('나이스 미입력')?'bad':''}">${r.neis||''}${r.warn?` · ${r.warn}`:''}</td></tr>`});
   if(!rs.length) h+='<tr><td colspan="7" class="c" style="color:var(--sub)">고른 구분에 해당하는 활동이 없습니다</td></tr>';
