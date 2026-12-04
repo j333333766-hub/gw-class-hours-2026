@@ -9,9 +9,11 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
 header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px 12px;position:relative}
-.sync{position:absolute;right:20px;top:18px;background:var(--accent);color:#fff;text-decoration:none;padding:7px 14px;border-radius:8px;font-size:14px}
-.sync:hover{opacity:.9}
-@media (max-width:700px){.sync{position:static;display:inline-block;margin-top:8px}}
+.syncbox{position:absolute;right:20px;top:16px;text-align:right}
+.sync{background:var(--accent);color:#fff;border:0;padding:8px 14px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.sync:disabled{opacity:.6;cursor:default}
+#syncMsg{font-size:12px;color:var(--sub);margin-top:4px;max-width:260px}
+@media (max-width:760px){.syncbox{position:static;text-align:left;margin-top:8px}}
 h1{font-size:20px;margin:0 0 4px}
 .meta{color:var(--sub);font-size:13px}
 main{max-width:1280px;margin:0 auto;padding:16px 20px 40px}
@@ -44,7 +46,7 @@ td.low{background:var(--low)} td.high{background:var(--high)}
 <header>
   <h1>구월중학교 2026학년도 학급별·교과별 시수 — 편성표 비교</h1>
   <div class="meta" id="meta"></div>
-  <a class="sync" href="https://github.com/j333333766-hub/gw-class-hours-2026/actions/workflows/update.yml" target="_blank" rel="noopener" title="GitHub에서 [Run workflow] → [Run workflow]를 누르면 2~3분 뒤 이 페이지가 최신 시간표로 바뀝니다(저장소 주인 계정으로 로그인 필요)">⟳ 지금 동기화</a>
+  <div class="syncbox"><button class="sync" id="syncBtn" title="나이스 시간표를 다시 받아 이 페이지를 새로 만듭니다(2~3분)">⟳ 지금 동기화</button><div id="syncMsg"></div></div>
 </header>
 <main>
   <div class="bar">
@@ -171,6 +173,33 @@ function drawRange(){
   m+=`<tr class="sum"><td class="t">합계</td>${tot.map(x=>`<td>${x}</td>`).join('')}<td>${tot.reduce((s,x)=>s+x,0)}</td></tr>`;matT.innerHTML=m;
 }
 drawRange();
+
+// ---------- 지금 동기화 ----------
+const SYNC='https://script.google.com/macros/s/AKfycbwKZUq_EtaSj09Wmvs07EUZHMaPhLAIPi9cPO2LF13QiT3LFiwK1rMQ-Fa7RD-x85DUxw/exec';
+const sBtn=document.getElementById('syncBtn'), sMsg=document.getElementById('syncMsg');
+const say=t=>sMsg.textContent=t, wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function call(a){const r=await fetch(SYNC+'?action='+a+'&t='+Date.now());return r.json()}
+sBtn.onclick=async()=>{
+  sBtn.disabled=true; say('나이스 시간표를 다시 받는 중… (2~3분)');
+  try{
+    const s=await call('sync'); if(!s.ok) throw new Error(s.msg);
+    const t0=Date.now(); let run=null;
+    while(Date.now()-t0<8*60e3){
+      await wait(10000); const st=await call('status'); run=st.run;
+      if(run && (s.started? run.id!==s.prev : true) && run.status==='completed') break;
+      say(`동기화 중… ${Math.round((Date.now()-t0)/1000)}초`);
+    }
+    if(!run||run.status!=='completed') throw new Error('시간이 오래 걸립니다. 잠시 뒤 새로고침해 주세요');
+    if(run.conclusion!=='success') throw new Error('동기화가 실패했습니다('+run.conclusion+')');
+    say('받기 끝. 페이지 반영을 기다리는 중…');
+    const cur=M.made;
+    for(let i=0;i<18;i++){ await wait(10000);
+      const h=await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text();
+      const m=h.match(/"made":"([^"]+)"/); if(m&&m[1]!==cur){ say('최신 내용으로 바뀌었습니다'); location.replace(location.pathname+'?t='+Date.now()); return }
+    }
+    say('바뀐 시간표가 없어 그대로입니다'); sBtn.disabled=false;
+  }catch(e){ say(String(e.message||e)); sBtn.disabled=false }
+};
 </script>
 </body>
 </html>
