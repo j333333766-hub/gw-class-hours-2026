@@ -104,8 +104,10 @@ if os.path.exists(cpath):
         r = (r + [''] * 12)[:12]
         if r[4] and r[6]: CH.append([r[0], r[1], r[2], r[4].replace('-', ''), r[5], int(r[6]), r[7], r[8], r[9], r[11]])
 CPLAN = {g: {n: plans[g][1][n] for n in plans[g][0] if plans[g][2][n] in ('창체', '자유학기')} for g in '123'}
-ch = open(D('tools', 'chang_template.html'), encoding='utf-8').read().replace('__BUILT__', META['made'])
-for k, v in (('__NAMES__', NAMES), ('__TT__', TT), ('__CH__', CH), ('__CPLAN__', CPLAN), ('__META__', META)):
-    ch = ch.replace(k, json.dumps(v, ensure_ascii=False, separators=(',', ':')))
-open(D('chang.html'), 'w', encoding='utf-8').write(ch)
-print('chang.html', len(CH), 'plan rows')
+idx = open(D('index.html'), encoding='utf-8').read()
+for k, v in (('__NAMES__', NAMES), ('__TT__', TT), ('__CH__', CH), ('__CPLAN__', CPLAN)):
+    idx = idx.replace(k, json.dumps(v, ensure_ascii=False, separators=(',', ':')))
+open(D('index.html'), 'w', encoding='utf-8').write(idx)
+# 예전 주소(chang.html)는 합친 페이지의 창체 탭으로 보냄
+open(D('chang.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><title>이동</title><script>location.replace("./"+location.search+"#chang")</script><a href="./#chang">창체 활동으로 이동</a>')
+print('index.html + 창체', len(CH), 'plan rows')
