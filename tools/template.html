@@ -370,7 +370,20 @@ function drawAll(){
   sel.forEach(([k,l,col])=>{const v=cnt[k];v.forEach((x,i)=>TT3[i]+=x);t+=`<tr><td class="t"><span style="color:${col}">●</span> ${l}</td>${v.map(x=>`<td>${x}</td>`).join('')}<td><b>${v[0]+v[1]+v[2]}</b></td></tr>`;
     if(FREE.includes(k)&&state.f2){const [x,y]=ph(rs.filter(r=>(CODE[(r[6]||'').trim()]||[]).includes(k)),r=>r[3]);t+=`<tr class="subr"><td class="t">　└ 1기</td><td>${x}</td><td></td><td></td><td>${x}</td></tr><tr class="subr"><td class="t">　└ 2기 (${md(state.f2)}~)</td><td>${y}</td><td></td><td></td><td>${y}</td></tr>`}});
   t+=`<tr class="sum"><td class="t">합계</td>${TT3.map(x=>`<td>${x}</td>`).join('')}<td>${TT3[0]+TT3[1]+TT3[2]}</td></tr></table></div>`;
-  $('ch_mtitle').textContent='전체 학년 창체별 시수'; $('ch_sum').innerHTML=`<p class="mh">보이는 줄 <b>${rs.length}</b>개 · ${state.s||'전체 학기'}${state.dept?' · '+state.dept:''} · 계획표 기준(학년별 시간)</p>`+t+`<p class="note">진로(봉사)는 진로·봉사 양쪽에 셉니다. 학교스포츠클럽(정규 시간)은 반을 고르면 보입니다.</p>`;
+  // 나이스 시간표 기준: 학년마다 반별로 세어 평균(최소~최대)
+  const NC=['1','2','3'].map(g=>Object.keys(TT).filter(k=>k.split('-')[0]===g).map(k=>+k.split('-')[1]).sort((x,y)=>x-y));
+  const nrows=NC.map((cs,gi)=>cs.map(c=>{const g=String(gi+1);const L=rowsFor(g,c).filter(r=>(!state.s||r.sem===state.s)&&(!state.dept||r.dept.split(/[,，]\s*/).some(x=>x.trim()===state.dept)||r.dept===state.dept));
+    const o={};CATS.forEach(([k])=>{const M2=L.filter(r=>r.cats.includes(k));o[k]=[M2.length,M2.filter(r=>state.f2&&r.d<state.f2).length]});return o}));
+  const stat=(gi,k,f)=>{const v=nrows[gi].map(o=>f(o[k]));if(!v.length)return '';const av=Math.round(v.reduce((x,y)=>x+y,0)/v.length*10)/10,mn=Math.min(...v),mx=Math.max(...v);
+    return av===0&&mx===0?'<span style="color:var(--sub)">0</span>':`<b>${av}</b> <span style="color:var(--sub);font-size:12px">${mn===mx?'':`(${mn}~${mx})`}</span>`};
+  const nsel=CATS.filter(([k])=>on.has(k));
+  let t2='<div class="wrap"><table><tr><th>구분</th>'+NC.map((cs,i)=>`<th>${i+1}학년 (${cs.length}개 반)</th>`).join('')+'</tr>';
+  nsel.forEach(([k,l,col])=>{if(!NC.some((_,gi)=>nrows[gi].some(o=>o[k][0])))return;
+    t2+=`<tr><td class="t"><span style="color:${col}">●</span> ${l}</td>${[0,1,2].map(gi=>`<td>${stat(gi,k,x=>x[0])}</td>`).join('')}</tr>`;
+    if(FREE.includes(k)&&state.f2)t2+=`<tr class="subr"><td class="t">　└ 1기</td><td>${stat(0,k,x=>x[1])}</td><td></td><td></td></tr><tr class="subr"><td class="t">　└ 2기 (${md(state.f2)}~)</td><td>${stat(0,k,x=>x[0]-x[1])}</td><td></td><td></td></tr>`});
+  t2+='</table></div>';
+  t='<p class="mh" style="margin-top:2px"><b>① 계획표 기준</b> (학년별 시간)</p>'+t+`<p class="mh" style="margin-top:14px"><b>② 나이스 시간표 기준</b> (반 평균, 괄호는 최소~최대 · 나이스 미입력 날은 계획표대로 예정)</p>`+t2;
+  $('ch_mtitle').textContent='전체 학년 창체별 시수'; $('ch_sum').innerHTML=`<p class="mh">보이는 줄 <b>${rs.length}</b>개 · ${state.s||'전체 학기'}${state.dept?' · '+state.dept:''}</p>`+t+`<p class="note">진로(봉사)는 진로·봉사 양쪽에 셉니다. ②는 반별 화면과 같은 방법으로 반마다 센 값입니다(계획표와 다른 칸은 나이스대로, 나이스에 창체가 아닌 칸은 0시간).</p>`;
   const cell=(code,cv)=>{code=(code||'').trim();if(!code)return '';const cs=CODE[code];if(!cs)return `<span style="color:var(--sub)">${code}</span>`;
     return cs.map(k=>`<span class="tag" style="--c:${CC[k]}${on.has(k)?'':';opacity:.45'}">${cs.length>1?(SHORT[k]||CL[k]):(CODELBL[code]||SHORT[k]||CL[k])}</span>${cumTxt(cv&&cv[k])}`).join(' ')};
   let h='<tr><th>날짜</th><th>교시</th><th>창체활동</th><th>주관부서</th><th>1학년</th><th>2학년</th><th>3학년</th><th>임장</th></tr>'; let mon='';
